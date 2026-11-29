@@ -1,0 +1,6 @@
+Version 2.1.0
+- New My Zikr Log tab with lifetime and daily tasbih counts, streaks, and completed azkar.
+- Settings moved to the top app bar.
+- Calm milestones with progress indicators.
+- Reset statistics option with confirmation.
+- Stability and accessibility improvements.

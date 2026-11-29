@@ -15,7 +15,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,7 +29,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.FrontHand
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -95,7 +102,7 @@ fun StatsScreen(
         ) {
             Text(
                 text = "سجلّي",
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = (32 * fontSizeMultiplier).sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = AmiriFontFamily,
@@ -117,12 +124,14 @@ fun StatsScreen(
                     StatCard(
                         label = "إجمالي التسبيحات",
                         value = totalTasbih.toString(),
+                        icon = Icons.Filled.FrontHand,
                         fontSizeMultiplier = fontSizeMultiplier,
                         modifier = Modifier.weight(1f),
                     )
                     StatCard(
                         label = "تسبيحات اليوم",
                         value = todayTasbih.toString(),
+                        icon = Icons.Filled.FrontHand,
                         fontSizeMultiplier = fontSizeMultiplier,
                         modifier = Modifier.weight(1f),
                     )
@@ -134,12 +143,14 @@ fun StatsScreen(
                     StatCard(
                         label = "السلسلة الحالية",
                         value = currentStreak.toString(),
+                        icon = Icons.Filled.LocalFireDepartment,
                         fontSizeMultiplier = fontSizeMultiplier,
                         modifier = Modifier.weight(1f),
                     )
                     StatCard(
                         label = "أفضل سلسلة",
                         value = bestStreak.toString(),
+                        icon = Icons.Filled.LocalFireDepartment,
                         fontSizeMultiplier = fontSizeMultiplier,
                         modifier = Modifier.weight(1f),
                     )
@@ -147,6 +158,7 @@ fun StatsScreen(
                 StatCard(
                     label = "أذكار مكتملة",
                     value = completedAzkar.toString(),
+                    icon = Icons.Filled.CheckCircle,
                     fontSizeMultiplier = fontSizeMultiplier,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -180,7 +192,7 @@ fun StatsScreen(
                 modifier = Modifier
                     .padding(top = 32.dp, bottom = 16.dp)
                     .clip(RoundedCornerShape(25.dp))
-                    .background(Color.White.copy(alpha = 0.12f))
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
                     .clickable { showResetDialog = true }
                     .padding(vertical = 10.dp, horizontal = 20.dp)
                     .semantics(mergeDescendants = true) {
@@ -191,7 +203,7 @@ fun StatsScreen(
             ) {
                 Text(
                     text = "تصفير السجل",
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
                     fontSize = (16 * fontSizeMultiplier).sp,
                     fontFamily = AmiriFontFamily,
                 )
@@ -232,27 +244,35 @@ private data class Milestone(
 private fun StatCard(
     label: String,
     value: String,
+    icon: ImageVector,
     fontSizeMultiplier: Float,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(15.dp))
-            .background(Color.White.copy(alpha = 0.1f))
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
             .padding(16.dp)
             .semantics(mergeDescendants = true) { contentDescription = "$label: $value" },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+            modifier = Modifier.size(24.dp),
+        )
         Text(
             text = value,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = (28 * fontSizeMultiplier).sp,
             fontWeight = FontWeight.Bold,
             fontFamily = AmiriFontFamily,
+            modifier = Modifier.padding(top = 6.dp),
         )
         Text(
             text = label,
-            color = LegacyColors.LightGray.copy(alpha = 0.9f),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             fontSize = (14 * fontSizeMultiplier).sp,
             fontFamily = AmiriFontFamily,
             textAlign = TextAlign.Center,
@@ -274,7 +294,7 @@ private fun MilestoneRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = 0.08f))
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
             .padding(14.dp),
     ) {
         Row(
@@ -284,13 +304,13 @@ private fun MilestoneRow(
         ) {
             Text(
                 text = milestone.title,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = (16 * fontSizeMultiplier).sp,
                 fontFamily = AmiriFontFamily,
             )
             Text(
                 text = if (unlocked) "تم الإنجاز ✓" else "${milestone.current}/${milestone.target}",
-                color = if (unlocked) Gold else LegacyColors.LightGray.copy(alpha = 0.9f),
+                color = if (unlocked) Gold else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 fontSize = (14 * fontSizeMultiplier).sp,
                 fontFamily = AmiriFontFamily,
             )
@@ -302,7 +322,7 @@ private fun MilestoneRow(
                 .padding(top = 8.dp)
                 .semantics { contentDescription = "${milestone.title}: ${milestone.current} من ${milestone.target}" },
             color = Gold,
-            trackColor = Color.White.copy(alpha = 0.2f),
+            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
         )
     }
 }
