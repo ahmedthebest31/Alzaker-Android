@@ -6,6 +6,8 @@ import android.content.Intent
 import com.ahmedsamy.alzaker.AlzakerApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -25,7 +27,8 @@ class BootReceiver : BroadcastReceiver() {
         }
 
         val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
+        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        scope.launch {
             try {
                 val container = (context.applicationContext as AlzakerApp).container
                 val settings = container.settingsRepository.settings.first()
@@ -38,6 +41,7 @@ class BootReceiver : BroadcastReceiver() {
                 }
             } finally {
                 pendingResult.finish()
+                scope.cancel()
             }
         }
     }

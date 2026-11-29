@@ -5,6 +5,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.MediaPlayer
 import android.media.session.MediaSession
@@ -38,6 +39,7 @@ class AudioReminderService : Service() {
             onPause = { mediaPlayer?.let { runCatching { it.pause() } } },
             onResume = { mediaPlayer?.let { runCatching { it.start() } } },
             onStop = ::stopPlayback,
+            focusGain = AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
         )
     }
 
@@ -74,12 +76,16 @@ class AudioReminderService : Service() {
         mediaPlayer = player
         player.setAudioAttributes(
             AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build(),
         )
-        player.setOnCompletionListener { stopPlayback() }
+        player.setOnCompletionListener {
+            audioFocusManager?.abandonAudioFocus()
+            stopPlayback()
+        }
         player.setOnErrorListener { _, _, _ ->
+            audioFocusManager?.abandonAudioFocus()
             stopPlayback()
             true
         }

@@ -22,9 +22,6 @@
         by a BroadcastReceiver in the app process while the app is backgrounded,
         and Android 13+ otherwise suppresses background vibrations entirely.
     -->
-    <uses-permission
-        android:name="android.permission.VIBRATE_ALWAYS"
-        tools:targetApi="33" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission
@@ -72,7 +69,7 @@
         <!-- Re-schedules enabled reminder chains after reboot / app update. -->
         <receiver
             android:name=".reminder.BootReceiver"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />

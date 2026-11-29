@@ -14,6 +14,8 @@ import com.ahmedsamy.alzaker.data.di.AppContainer
 import java.util.Calendar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -45,11 +47,13 @@ class ReminderReceiver : BroadcastReceiver() {
 
         // goAsync: the reminder work may read DataStore on an IO thread.
         val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
+        val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        scope.launch {
             try {
                 handleReminder(context.applicationContext, type, intent)
             } finally {
                 pendingResult.finish()
+                scope.cancel()
             }
         }
     }

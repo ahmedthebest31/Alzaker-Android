@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -243,9 +244,16 @@ fun TasbihCounter(
                 Text(
                     text = count.toString(),
                     color = if (isGoalReached) Gold else Color.White,
-                    fontSize = (120 * fontSizeMultiplier).sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = AmiriFontFamily,
+                    style = TextStyle(fontFeatureSettings = "tnum"),
+                    maxLines = 1,
+                    softWrap = false,
+                    autoSize = TextAutoSize.StepBased(
+                        minFontSize = (24 * fontSizeMultiplier).sp,
+                        maxFontSize = (120 * fontSizeMultiplier).sp,
+                        stepSize = 1.sp,
+                    ),
                 )
             }
 

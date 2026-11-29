@@ -19,6 +19,7 @@ class AudioFocusManager(
     private val onPause: () -> Unit,
     private val onResume: () -> Unit,
     private val onStop: () -> Unit,
+    focusGain: Int = AudioManager.AUDIOFOCUS_GAIN,
 ) {
     private val audioManager =
         context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -33,9 +34,7 @@ class AudioFocusManager(
         }
     }
 
-    private val focusRequest: AudioFocusRequest = AudioFocusRequest.Builder(
-        AudioManager.AUDIOFOCUS_GAIN,
-    )
+    private val focusRequest: AudioFocusRequest = AudioFocusRequest.Builder(focusGain)
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)

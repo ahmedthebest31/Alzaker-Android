@@ -79,7 +79,19 @@ class DhikrAudioService : Service() {
         fun stop(context: Context) = sendAction(context, ACTION_STOP)
 
         private fun sendAction(context: Context, action: String) {
-            context.startService(Intent(context, DhikrAudioService::class.java).setAction(action))
+            runCatching {
+                context.startService(Intent(context, DhikrAudioService::class.java).setAction(action))
+            }.onFailure {
+                // Background start restrictions (Android 8+) may block startService
+                // for a stopped service; fall back to startForegroundService so the
+                // action (pause/resume/stop) is still delivered to the running FGS.
+                runCatching {
+                    ContextCompat.startForegroundService(
+                        context,
+                        Intent(context, DhikrAudioService::class.java).setAction(action),
+                    )
+                }
+            }
         }
     }
 

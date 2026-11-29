@@ -28,7 +28,12 @@ class AlarmSchedulerImpl(context: Context) : AlarmScheduler {
 
         val canScheduleExact =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
-        if (canScheduleExact) {
+        if (canScheduleExact && type == ReminderType.TADHKIR) {
+            // Alarm-clock alarms are the most reliable wake-up mechanism on
+            // Android and are exempt from Doze/standby restrictions; use them
+            // for the audible Zikr reminder chain when exact alarms are allowed.
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, null), pendingIntent)
+        } else if (canScheduleExact) {
             alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
         } else {
             Log.w(TAG, "Exact alarms not permitted; using inexact setAndAllowWhileIdle for $type")
