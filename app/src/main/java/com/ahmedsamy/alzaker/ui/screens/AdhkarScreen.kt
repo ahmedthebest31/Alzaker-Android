@@ -84,8 +84,7 @@ fun AdhkarScreen(
     AppBackground(colors = themeColors(themeName), modifier = modifier) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding(),
+                .fillMaxSize(),
         ) {
             CategoryFilter(
                 categories = appViewModel.dhikrRepository.categories,

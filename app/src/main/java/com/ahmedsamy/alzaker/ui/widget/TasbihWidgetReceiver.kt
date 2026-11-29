@@ -32,6 +32,7 @@ class TasbihWidgetReceiver : BroadcastReceiver() {
                 val store = container.tasbihStore
                 val newCount = store.count + 1
                 store.setCount(newCount)
+                container.zikrStatsStore.recordTasbihIncrement()
 
                 val hapticsEnabled = container.settingsRepository.settings.first().hapticsEnabled
                 Haptics.trigger(context, HapticFeedbackType.ImpactMedium, hapticsEnabled)

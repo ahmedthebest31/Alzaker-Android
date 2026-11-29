@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.ahmedsamy.alzaker.data.local.TasbihStore
+import com.ahmedsamy.alzaker.data.local.ZikrStatsStore
 import com.ahmedsamy.alzaker.ui.components.AppBackground
 import com.ahmedsamy.alzaker.ui.components.TasbihCounter
 import com.ahmedsamy.alzaker.ui.theme.ThemeName
@@ -28,6 +29,7 @@ fun TasbihScreen(
     themeName: ThemeName,
     hapticsEnabled: Boolean,
     tasbihStore: TasbihStore,
+    zikrStatsStore: ZikrStatsStore,
     modifier: Modifier = Modifier,
 ) {
     var count by remember { mutableStateOf(tasbihStore.count) }
@@ -46,11 +48,12 @@ fun TasbihScreen(
         TasbihCounter(
             showGoalInput = true,
             hapticsEnabled = hapticsEnabled,
-            modifier = Modifier.statusBarsPadding(),
+            modifier = Modifier,
             externalCount = count,
             externalGoal = goal,
             onCountChange = tasbihStore::setCount,
             onGoalChange = tasbihStore::setGoal,
+            onIncrement = { zikrStatsStore.recordTasbihIncrement() },
         )
     }
 }

@@ -63,8 +63,8 @@ class AppNavControllerTest {
     @Test
     fun selectTabUpdatesSelection() {
         val nav = AppNavController()
-        nav.selectTab(AppTab.SETTINGS)
-        assertEquals(AppTab.SETTINGS, nav.selectedTab)
+        nav.selectTab(AppTab.STATS)
+        assertEquals(AppTab.STATS, nav.selectedTab)
     }
 
     @Test

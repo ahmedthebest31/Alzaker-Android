@@ -21,14 +21,19 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FrontHand
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FrontHand
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ahmedsamy.alzaker.data.local.TasbihStore
+import com.ahmedsamy.alzaker.data.local.ZikrStatsStore
 import com.ahmedsamy.alzaker.ui.AppViewModel
 import com.ahmedsamy.alzaker.ui.AudioPlayerViewModel
 import com.ahmedsamy.alzaker.ui.navigation.AppTab
@@ -60,12 +66,11 @@ import com.ahmedsamy.alzaker.util.HapticFeedbackType
 import com.ahmedsamy.alzaker.util.Haptics
 
 /**
- * The five-tab container mirroring the legacy app/(tabs)/_layout.tsx: a
- * translucent dark bottom bar (rgba(0,0,0,0.4)) with white labels and
- * filled/outlined icons, an ImpactLight haptic on every tab press, and the
- * active tab's screen above it. Screens arrive step by step; the tabs that
- * have not landed yet show a centered placeholder.
+ * The tab container: a TopAppBar with a Settings gear (trailing/end), the
+ * active tab's screen, and the translucent five-tab bottom bar. The fifth slot
+ * is now "سجلّي" (My Zikr Log) instead of Settings.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun TabsScreen(
     selectedTab: AppTab,
@@ -74,7 +79,9 @@ fun TabsScreen(
     audioViewModel: AudioPlayerViewModel,
     themeName: ThemeName,
     onOpenDhikrDetails: (dhikr: String, repeat: Int) -> Unit,
+    onOpenSettings: () -> Unit,
     tasbihStore: TasbihStore,
+    zikrStatsStore: ZikrStatsStore,
     modifier: Modifier = Modifier,
 ) {
     val settings by appViewModel.settings.collectAsStateWithLifecycle()
@@ -85,11 +92,52 @@ fun TabsScreen(
     var tabBarHeightPx by remember { mutableStateOf(0) }
     val tabBarHeight = with(density) { tabBarHeightPx.toDp() }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { },
+                actions = {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            imageVector = Icons.Filled.Settings,
+                            contentDescription = "الإعدادات",
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+            )
+        },
+        containerColor = Color.Transparent,
+        contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
+        bottomBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFF000000).copy(alpha = 0.4f))
+                    .navigationBarsPadding()
+                    .onSizeChanged { tabBarHeightPx = it.height }
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceAround,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AppTab.entries.reversed().forEach { tab ->
+                    TabItem(
+                        tab = tab,
+                        selected = tab == selectedTab,
+                        onClick = {
+                            Haptics.trigger(context, HapticFeedbackType.ImpactLight, settings.hapticsEnabled)
+                            onTabSelected(tab)
+                        },
+                    )
+                }
+            }
+        },
+        modifier = modifier,
+    ) { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = if (playingText != null) PlayerClearanceBottomPadding else tabBarHeight),
+                .padding(padding),
         ) {
             AnimatedContent(
                 targetState = selectedTab,
@@ -107,6 +155,7 @@ fun TabsScreen(
                         themeName = themeName,
                         hapticsEnabled = settings.hapticsEnabled,
                         tasbihStore = tasbihStore,
+                        zikrStatsStore = zikrStatsStore,
                     )
                     AppTab.ADHKAR -> AdhkarScreen(
                         themeName = themeName,
@@ -120,57 +169,34 @@ fun TabsScreen(
                         audioViewModel = audioViewModel,
                         onOpenCounter = { item -> onOpenDhikrDetails(item.dhikr, item.repeat) },
                     )
-                    AppTab.SETTINGS -> SettingsScreen(
+                    AppTab.STATS -> StatsScreen(
                         themeName = themeName,
-                        appViewModel = appViewModel,
+                        zikrStatsStore = zikrStatsStore,
                     )
                 }
-            }
-        }
-
-        Row(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .background(Color(0xFF000000).copy(alpha = 0.4f))
-                .navigationBarsPadding()
-                .onSizeChanged { tabBarHeightPx = it.height }
-                .padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            AppTab.entries.reversed().forEach { tab ->
-                TabItem(
-                    tab = tab,
-                    selected = tab == selectedTab,
-                    onClick = {
-                        Haptics.trigger(context, HapticFeedbackType.ImpactLight, settings.hapticsEnabled)
-                        onTabSelected(tab)
-                    },
-                )
             }
         }
     }
 }
 
-/** The legacy tab bar labels. */
+/** The tab bar labels. */
 private val AppTab.title: String
     get() = when (this) {
         AppTab.HOME -> "الرئيسية"
         AppTab.TASBIH -> "المسبحة"
         AppTab.ADHKAR -> "الأذكار"
         AppTab.FAVORITES -> "المفضلة"
-        AppTab.SETTINGS -> "إعدادات"
+        AppTab.STATS -> "سجلّي"
     }
 
-/** Filled icon for the focused tab, mirroring the legacy Ionicons variants. */
+/** Filled icon for the focused tab. */
 private val AppTab.filledIcon: ImageVector
     get() = when (this) {
         AppTab.HOME -> Icons.Filled.Home
         AppTab.TASBIH -> Icons.Filled.FrontHand
         AppTab.ADHKAR -> Icons.AutoMirrored.Filled.MenuBook
         AppTab.FAVORITES -> Icons.Filled.Favorite
-        AppTab.SETTINGS -> Icons.Filled.Settings
+        AppTab.STATS -> Icons.Filled.History
     }
 
 /** Outlined icon for the unfocused tab. */
@@ -180,7 +206,7 @@ private val AppTab.outlinedIcon: ImageVector
         AppTab.TASBIH -> Icons.Outlined.FrontHand
         AppTab.ADHKAR -> Icons.AutoMirrored.Outlined.MenuBook
         AppTab.FAVORITES -> Icons.Outlined.Favorite
-        AppTab.SETTINGS -> Icons.Outlined.Settings
+        AppTab.STATS -> Icons.Outlined.History
     }
 
 @Composable
@@ -215,12 +241,3 @@ private fun TabItem(
         )
     }
 }
-
-/**
- * Bottom padding applied to the tab content while the floating audio player is
- * visible. The player (AudioOverlay) floats at bottom=90dp and its bar is
- * ~68dp tall (12dp padding + 44dp buttons), so its top edge is ~158dp above
- * the screen bottom. 180dp keeps every screen's bottom-anchored content
- * (e.g. the home action buttons) fully above the player on any device.
- */
-private val PlayerClearanceBottomPadding = 180.dp

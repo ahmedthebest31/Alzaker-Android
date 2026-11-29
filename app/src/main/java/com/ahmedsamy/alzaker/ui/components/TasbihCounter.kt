@@ -72,6 +72,8 @@ fun TasbihCounter(
     externalGoal: Int? = null,
     onCountChange: ((Int) -> Unit)? = null,
     onGoalChange: ((Int) -> Unit)? = null,
+    onIncrement: (() -> Unit)? = null,
+    onGoalReached: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val fontSizeMultiplier = LocalFontSizeMultiplier.current
@@ -114,10 +116,12 @@ fun TasbihCounter(
         Haptics.trigger(context, HapticFeedbackType.ImpactMedium, hapticsEnabled)
         val newCount = count + 1
         setCountValue(newCount)
+        onIncrement?.invoke()
         val goal = tasbihGoal
         if (goal != null && newCount == goal) {
             Haptics.trigger(context, HapticFeedbackType.NotificationSuccess, hapticsEnabled)
             celebrationGoal = goal
+            onGoalReached?.invoke()
         }
     }
 

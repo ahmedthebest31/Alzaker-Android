@@ -3,7 +3,9 @@ package com.ahmedsamy.alzaker.data.di
 import android.content.Context
 import com.ahmedsamy.alzaker.data.local.LocalDhikrDataSource
 import com.ahmedsamy.alzaker.data.local.SharedPreferencesTasbihStore
+import com.ahmedsamy.alzaker.data.local.SharedPreferencesZikrStatsStore
 import com.ahmedsamy.alzaker.data.local.TasbihStore
+import com.ahmedsamy.alzaker.data.local.ZikrStatsStore
 import com.ahmedsamy.alzaker.data.local.alzakerDataStore
 import com.ahmedsamy.alzaker.data.repository.DhikrRepository
 import com.ahmedsamy.alzaker.data.repository.DhikrRepositoryImpl
@@ -44,5 +46,9 @@ class AppContainer(context: Context) {
 
     val tasbihStore: TasbihStore by lazy {
         SharedPreferencesTasbihStore(appContext)
+    }
+
+    val zikrStatsStore: ZikrStatsStore by lazy {
+        SharedPreferencesZikrStatsStore(appContext)
     }
 }

@@ -3,6 +3,7 @@ package com.ahmedsamy.alzaker.ui.screens
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.ahmedsamy.alzaker.data.local.ZikrStatsStore
 import com.ahmedsamy.alzaker.ui.components.AppBackground
 import com.ahmedsamy.alzaker.ui.components.TasbihCounter
 import com.ahmedsamy.alzaker.ui.theme.ThemeName
@@ -20,6 +21,7 @@ fun DhikrDetailsScreen(
     repeat: Int,
     themeName: ThemeName,
     hapticsEnabled: Boolean,
+    zikrStatsStore: ZikrStatsStore,
     modifier: Modifier = Modifier,
 ) {
     AppBackground(colors = themeColors(themeName), modifier = modifier) {
@@ -28,7 +30,8 @@ fun DhikrDetailsScreen(
             initialRepeatCount = repeat,
             showGoalInput = false,
             hapticsEnabled = hapticsEnabled,
-            modifier = Modifier.statusBarsPadding(),
+            modifier = Modifier,
+            onGoalReached = { zikrStatsStore.recordDhikrCompleted() },
         )
     }
 }

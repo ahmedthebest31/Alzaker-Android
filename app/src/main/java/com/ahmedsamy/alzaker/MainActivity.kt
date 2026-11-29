@@ -34,6 +34,7 @@ import com.ahmedsamy.alzaker.ui.navigation.AppNavController
 import com.ahmedsamy.alzaker.ui.navigation.Route
 import com.ahmedsamy.alzaker.ui.screens.DhikrDetailsScreen
 import com.ahmedsamy.alzaker.ui.screens.OnboardingScreen
+import com.ahmedsamy.alzaker.ui.screens.SettingsScreen
 import com.ahmedsamy.alzaker.ui.screens.TabsScreen
 import com.ahmedsamy.alzaker.ui.theme.AlzakerTheme
 import com.ahmedsamy.alzaker.ui.theme.ThemeName
@@ -56,6 +57,7 @@ class MainActivity : ComponentActivity() {
         notificationDhikrText.value = intent.getStringExtra(ReminderReceiver.EXTRA_NOTIFICATION_DHIKR_TEXT)
         enableEdgeToEdge()
         val tasbihStore = (application as AlzakerApp).container.tasbihStore
+        val zikrStatsStore = (application as AlzakerApp).container.zikrStatsStore
         setContent {
             val appViewModel: AppViewModel = viewModel(factory = AppViewModel.Factory)
             val audioViewModel: AudioPlayerViewModel = viewModel(factory = AudioPlayerViewModel.Factory)
@@ -115,13 +117,20 @@ class MainActivity : ComponentActivity() {
                                     audioViewModel = audioViewModel,
                                     themeName = themeName,
                                     onOpenDhikrDetails = navController::navigateToDhikrDetails,
+                                    onOpenSettings = navController::navigateToSettings,
                                     tasbihStore = tasbihStore,
+                                    zikrStatsStore = zikrStatsStore,
                                 )
                                 is Route.DhikrDetails -> DhikrDetailsScreen(
                                     dhikr = route.dhikr,
                                     repeat = route.repeat,
                                     themeName = themeName,
                                     hapticsEnabled = settings.hapticsEnabled,
+                                    zikrStatsStore = zikrStatsStore,
+                                )
+                                Route.Settings -> SettingsScreen(
+                                    themeName = themeName,
+                                    appViewModel = appViewModel,
                                 )
                             }
                         }
