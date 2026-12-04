@@ -33,14 +33,12 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.VolunteerActivism
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
@@ -74,9 +73,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ahmedsamy.alzaker.ui.AppViewModel
-import com.ahmedsamy.alzaker.ui.components.ActionButton
+import com.ahmedsamy.alzaker.ui.components.AlzakerAlertDialog
 import com.ahmedsamy.alzaker.ui.components.AppBackground
 import com.ahmedsamy.alzaker.ui.components.AppToast
+import com.ahmedsamy.alzaker.ui.components.DialogActionButton
 import com.ahmedsamy.alzaker.ui.theme.AmiriFontFamily
 import com.ahmedsamy.alzaker.ui.theme.AlzakerThemes
 import com.ahmedsamy.alzaker.ui.theme.Gold
@@ -704,34 +704,44 @@ fun SettingsScreen(
             SettingsSection(
                 title = "عن التطبيق",
                 fontSizeMultiplier = fontSizeMultiplier,
-                modifier = Modifier.padding(bottom = 20.dp),
+                modifier = Modifier.padding(bottom = 40.dp),
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceAround,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    ActionButton(
+                    WideActionButton(
                         icon = Icons.Filled.Share,
-                        contentDescription = "مشاركة التطبيق",
+                        label = "مشاركة التطبيق",
                         onClick = shareApp,
                         hapticsEnabled = hapticsEnabled,
+                        fontSizeMultiplier = fontSizeMultiplier,
                     )
-                    ActionButton(
+                    WideActionButton(
                         icon = Icons.Filled.Star,
-                        contentDescription = "تقييم التطبيق",
+                        label = "تقييم التطبيق",
                         onClick = rateApp,
                         hapticsEnabled = hapticsEnabled,
+                        fontSizeMultiplier = fontSizeMultiplier,
                     )
-                    ActionButton(
+                    WideActionButton(
                         icon = Icons.Filled.VolunteerActivism,
-                        contentDescription = "دعم التطبيق",
+                        label = "دعم التطبيق",
                         onClick = { dialog = SettingsDialog.Donate },
                         hapticsEnabled = hapticsEnabled,
+                        fontSizeMultiplier = fontSizeMultiplier,
                     )
                 }
+                // Extra breathing room below the final button so it never sits
+                // flush against the section card, the screen edge or the
+                // navigation bar.
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(12.dp),
+                )
             }
         }
 
@@ -741,134 +751,100 @@ fun SettingsScreen(
     when (dialog) {
         null -> Unit
 
-        SettingsDialog.IntervalInvalid -> AlertDialog(
+        SettingsDialog.IntervalInvalid -> AlzakerAlertDialog(
             onDismissRequest = closeDialog,
-            title = { Text("قيمة غير صالحة") },
-            text = { Text("الحد الأدنى للفاصل الزمني للتذكير هو دقيقة واحدة (1).") },
-            confirmButton = {
-                TextButton(onClick = closeDialog) { Text("حسنًا") }
-            },
+            title = "قيمة غير صالحة",
+            text = "الحد الأدنى للفاصل الزمني للتذكير هو دقيقة واحدة (1).",
+            confirmButton = { DialogActionButton("حسنًا", closeDialog) },
         )
 
-        SettingsDialog.AudioIntervalInvalid -> AlertDialog(
+        SettingsDialog.AudioIntervalInvalid -> AlzakerAlertDialog(
             onDismissRequest = closeDialog,
-            title = { Text("فاصل زمني غير مدعوم") },
-            text = {
-                Text(
-                    "قيود نظام Android تمنع تشغيل الصوت في الخلفية لأقل من $MIN_AUDIO_INTERVAL دقيقة.\n\n" +
-                        "يرجى إدخال $MIN_AUDIO_INTERVAL دقيقة أو أكثر.",
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = closeDialog) { Text("حسنًا") }
-            },
+            title = "فاصل زمني غير مدعوم",
+            text = "قيود نظام Android تمنع تشغيل الصوت في الخلفية لأقل من $MIN_AUDIO_INTERVAL دقيقة.\n\n" +
+                "يرجى إدخال $MIN_AUDIO_INTERVAL دقيقة أو أكثر.",
+            confirmButton = { DialogActionButton("حسنًا", closeDialog) },
         )
 
-        SettingsDialog.AudioInfo -> AlertDialog(
+        SettingsDialog.AudioInfo -> AlzakerAlertDialog(
             onDismissRequest = closeDialog,
-            title = { Text("لماذا 15 دقيقة؟") },
-            text = {
-                Text(
-                    "قيود نظام Android (WorkManager) تمنع تشغيل أي كود في الخلفية لأقل من $MIN_AUDIO_INTERVAL دقيقة.\n\n" +
-                        "هذا حد يفرضه النظام نفسه لتوفير البطارية، وليس من التطبيق.\n\n" +
-                        "لن يتم احترام أي قيمة أقل من $MIN_AUDIO_INTERVAL دقيقة، وسيعمل التذكير كل $MIN_AUDIO_INTERVAL دقيقة على الأقل بغض النظر عن القيمة التي تدخلها.",
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = closeDialog) { Text("حسنًا") }
-            },
+            title = "لماذا 15 دقيقة؟",
+            text = "قيود نظام Android (WorkManager) تمنع تشغيل أي كود في الخلفية لأقل من $MIN_AUDIO_INTERVAL دقيقة.\n\n" +
+                "هذا حد يفرضه النظام نفسه لتوفير البطارية، وليس من التطبيق.\n\n" +
+                "لن يتم احترام أي قيمة أقل من $MIN_AUDIO_INTERVAL دقيقة، وسيعمل التذكير كل $MIN_AUDIO_INTERVAL دقيقة على الأقل بغض النظر عن القيمة التي تدخلها.",
+            confirmButton = { DialogActionButton("حسنًا", closeDialog) },
         )
 
-        SettingsDialog.QuietTimeInvalid -> AlertDialog(
+        SettingsDialog.QuietTimeInvalid -> AlzakerAlertDialog(
             onDismissRequest = closeDialog,
-            title = { Text("وقت غير صالح") },
-            text = { Text("يرجى إدخال وقت صحيح.") },
-            confirmButton = {
-                TextButton(onClick = closeDialog) { Text("حسنًا") }
-            },
+            title = "وقت غير صالح",
+            text = "يرجى إدخال وقت صحيح.",
+            confirmButton = { DialogActionButton("حسنًا", closeDialog) },
         )
 
-        SettingsDialog.BatteryOptimization -> AlertDialog(
+        SettingsDialog.BatteryOptimization -> AlzakerAlertDialog(
             onDismissRequest = closeDialog,
-            title = { Text("إعدادات البطارية (ضروري للخلفية)") },
-            text = {
-                Text(
-                    "قد تمنع بعض الهواتف تشغيل الصوت في الخلفية (خاصة إذا كان الهاتف مقفولاً).\n\n" +
-                        "لضمان عمل التذكير الصوتي في الخلفية:\n\n" +
-                        "1. اذهب إلى إعدادات البطارية\n" +
-                        "2. اختر \"إدارة طاقة التطبيقات\"\n" +
-                        "3. ابحث عن تطبيق \"الذاكر\"\n" +
-                        "4. اختر \"بدون تحسين\" أو \"عدم الإيقاف\"\n\n" +
-                        "سيؤدي ذلك إلى منع النظام من إيقاف التطبيق في الخلفية.",
-                )
-            },
+            title = "إعدادات البطارية (ضروري للخلفية)",
+            text = "قد تمنع بعض الهواتف تشغيل الصوت في الخلفية (خاصة إذا كان الهاتف مقفولاً).\n\n" +
+                "لضمان عمل التذكير الصوتي في الخلفية:\n\n" +
+                "1. اذهب إلى إعدادات البطارية\n" +
+                "2. اختر \"إدارة طاقة التطبيقات\"\n" +
+                "3. ابحث عن تطبيق \"الذاكر\"\n" +
+                "4. اختر \"بدون تحسين\" أو \"عدم الإيقاف\"\n\n" +
+                "سيؤدي ذلك إلى منع النظام من إيقاف التطبيق في الخلفية.",
             confirmButton = {
-                TextButton(onClick = {
+                DialogActionButton("فتح إعدادات البطارية") {
                     Battery.openAppDetailsSettings(context)
                     closeDialog()
-                }) { Text("فتح إعدادات البطارية") }
-            },
-            dismissButton = {
-                TextButton(onClick = closeDialog) { Text("حسنًا") }
-            },
-        )
-
-        SettingsDialog.NotificationPermission -> AlertDialog(
-            onDismissRequest = closeDialog,
-            title = { Text("إذن الإشعارات مطلوب") },
-            text = {
-                Text("يحتاج التطبيق إلى إذن الإشعارات لإرسال التذكيرات الصوتية. يرجى تفعيل الإشعارات من إعدادات الجهاز.")
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    Permissions.openNotificationSettings(context)
-                    closeDialog()
-                }) { Text("فتح الإعدادات") }
-            },
-            dismissButton = {
-                TextButton(onClick = closeDialog) { Text("إلغاء") }
-            },
-        )
-
-        SettingsDialog.ExactAlarm -> AlertDialog(
-            onDismissRequest = closeDialog,
-            title = { Text("المنبهات الدقيقة مطلوبة") },
-            text = {
-                Text(
-                    "يسمح النظام على هذا الجهاز للمنبهات الدقيقة فقط بتشغيل التذكير الصوتي في موعده عند إغلاق التطبيق.\n\n" +
-                        "منح الإذن يضمن وصول تذكيرك في اللحظة المحددة بدقة.",
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    Permissions.openExactAlarmSettings(context)
-                    closeDialog()
-                }) { Text("فتح الإعدادات") }
-            },
-            dismissButton = {
-                TextButton(onClick = closeDialog) { Text("لاحقًا") }
-            },
-        )
-
-        SettingsDialog.Donate -> AlertDialog(
-            onDismissRequest = closeDialog,
-            title = { Text("دعم التطبيق") },
-            text = { Text("إذا أعجبك التطبيق، يمكنك دعم المطور عبر إحدى الطرق التالية. شكرًا لك!") },
-            confirmButton = {
-                Column {
-                    TextButton(onClick = {
-                        donatePayPal()
-                        closeDialog()
-                    }) { Text("PayPal") }
-                    TextButton(onClick = {
-                        donateInstaPay()
-                        closeDialog()
-                    }) { Text("InstaPay") }
                 }
             },
-            dismissButton = {
-                TextButton(onClick = closeDialog) { Text("إلغاء") }
+            dismissButton = { DialogActionButton("حسنًا", closeDialog) },
+        )
+
+        SettingsDialog.NotificationPermission -> AlzakerAlertDialog(
+            onDismissRequest = closeDialog,
+            title = "إذن الإشعارات مطلوب",
+            text = "يحتاج التطبيق إلى إذن الإشعارات لإرسال التذكيرات الصوتية. يرجى تفعيل الإشعارات من إعدادات الجهاز.",
+            confirmButton = {
+                DialogActionButton("فتح الإعدادات") {
+                    Permissions.openNotificationSettings(context)
+                    closeDialog()
+                }
             },
+            dismissButton = { DialogActionButton("إلغاء", closeDialog) },
+        )
+
+        SettingsDialog.ExactAlarm -> AlzakerAlertDialog(
+            onDismissRequest = closeDialog,
+            title = "المنبهات الدقيقة مطلوبة",
+            text = "يسمح النظام على هذا الجهاز للمنبهات الدقيقة فقط بتشغيل التذكير الصوتي في موعده عند إغلاق التطبيق.\n\n" +
+                "منح الإذن يضمن وصول تذكيرك في اللحظة المحددة بدقة.",
+            confirmButton = {
+                DialogActionButton("فتح الإعدادات") {
+                    Permissions.openExactAlarmSettings(context)
+                    closeDialog()
+                }
+            },
+            dismissButton = { DialogActionButton("لاحقًا", closeDialog) },
+        )
+
+        SettingsDialog.Donate -> AlzakerAlertDialog(
+            onDismissRequest = closeDialog,
+            title = "دعم التطبيق",
+            text = "إذا أعجبك التطبيق، يمكنك دعم المطور عبر إحدى الطرق التالية. شكرًا لك!",
+            confirmButton = {
+                Column {
+                    DialogActionButton("PayPal") {
+                        donatePayPal()
+                        closeDialog()
+                    }
+                    DialogActionButton("InstaPay") {
+                        donateInstaPay()
+                        closeDialog()
+                    }
+                }
+            },
+            dismissButton = { DialogActionButton("إلغاء", closeDialog) },
         )
     }
 }
@@ -899,6 +875,56 @@ private fun SettingsSection(
                 .padding(bottom = 15.dp),
         )
         content()
+    }
+}
+
+/**
+ * Full-width stacked action button for the About section: a translucent white
+ * surface that keeps the brand gradient visible, a leading icon and a white
+ * Amiri label centered together. Fires the same light haptic as the legacy
+ * circular ActionButton and exposes a single TalkBack node.
+ */
+@Composable
+private fun WideActionButton(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    hapticsEnabled: Boolean,
+    fontSizeMultiplier: Float,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.White.copy(alpha = 0.18f))
+            .clickable {
+                Haptics.trigger(context, HapticFeedbackType.ImpactLight, hapticsEnabled)
+                onClick()
+            }
+            .padding(vertical = 16.dp, horizontal = 20.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = label
+                role = Role.Button
+            },
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier.size(26.dp),
+        )
+        Text(
+            text = label,
+            color = Color.White,
+            fontSize = (18 * fontSizeMultiplier).sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = AmiriFontFamily,
+            modifier = Modifier.padding(start = 12.dp),
+        )
     }
 }
 

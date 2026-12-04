@@ -27,10 +27,8 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.FrontHand
 import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +54,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ahmedsamy.alzaker.ui.components.AlzakerAlertDialog
 import com.ahmedsamy.alzaker.ui.components.AppBackground
+import com.ahmedsamy.alzaker.ui.components.DialogActionButton
 import com.ahmedsamy.alzaker.ui.theme.AmiriFontFamily
 import com.ahmedsamy.alzaker.ui.theme.LocalFontSizeMultiplier
 import com.ahmedsamy.alzaker.ui.theme.ThemeName
@@ -227,28 +227,18 @@ fun OnboardingScreen(
     }
 
     if (showPermissionDialog) {
-        AlertDialog(
+        AlzakerAlertDialog(
             onDismissRequest = { showPermissionDialog = false },
-            title = { Text("إذن الإشعارات مطلوب") },
-            text = {
-                Text(
-                    "يحتاج التطبيق إلى إذن الإشعارات لإرسال التذكيرات الصوتية. " +
-                        "يرجى تفعيل الإشعارات من إعدادات الجهاز.",
-                )
-            },
+            title = "إذن الإشعارات مطلوب",
+            text = "يحتاج التطبيق إلى إذن الإشعارات لإرسال التذكيرات الصوتية. " +
+                "يرجى تفعيل الإشعارات من إعدادات الجهاز.",
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        showPermissionDialog = false
-                        Permissions.openNotificationSettings(context)
-                    },
-                ) {
-                    Text("فتح الإعدادات")
+                DialogActionButton("فتح الإعدادات") {
+                    showPermissionDialog = false
+                    Permissions.openNotificationSettings(context)
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { showPermissionDialog = false }) { Text("إلغاء") }
-            },
+            dismissButton = { DialogActionButton("إلغاء") { showPermissionDialog = false } },
         )
     }
 }

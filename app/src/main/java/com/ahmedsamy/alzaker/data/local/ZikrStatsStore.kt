@@ -5,9 +5,9 @@ import android.content.SharedPreferences
 import java.time.LocalDate
 
 /**
- * Persistent store for the "سجلّي" (My Zikr Log) screen: lifetime and today's
- * tasbih counts, the daily streak (consecutive active days) and its best value,
- * and the total number of completed azkar/wirds.
+ * Persistent store for the "الإحصائيات" (Statistics) screen: lifetime and
+ * today's tasbih counts, the daily streak (consecutive active days) and its
+ * best value, and the total number of completed azkar/wirds.
  *
  * Backed by a dedicated SharedPreferences file so reads stay synchronous (the
  * widget receiver runs in the app process and may update it). In-process

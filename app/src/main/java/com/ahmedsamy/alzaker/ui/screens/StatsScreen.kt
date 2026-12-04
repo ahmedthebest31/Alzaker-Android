@@ -14,12 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -42,7 +40,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ahmedsamy.alzaker.data.local.ZikrStatsStore
+import com.ahmedsamy.alzaker.ui.components.AlzakerAlertDialog
 import com.ahmedsamy.alzaker.ui.components.AppBackground
+import com.ahmedsamy.alzaker.ui.components.DialogActionButton
 import com.ahmedsamy.alzaker.ui.theme.AmiriFontFamily
 import com.ahmedsamy.alzaker.ui.theme.LocalFontSizeMultiplier
 import com.ahmedsamy.alzaker.ui.theme.ThemeName
@@ -51,8 +51,8 @@ import com.ahmedsamy.alzaker.ui.theme.LegacyColors
 import com.ahmedsamy.alzaker.ui.theme.themeColors
 
 /**
- * "سجلّي" (My Zikr Log): calm summary of lifetime activity, milestone progress,
- * and a safe reset option. No social sharing.
+ * "الإحصائيات" (Statistics): calm summary of lifetime activity, milestone
+ * progress, and a safe reset option. No social sharing.
  */
 @Composable
 fun StatsScreen(
@@ -101,7 +101,7 @@ fun StatsScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "سجلّي",
+                text = "الإحصائيات",
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = (32 * fontSizeMultiplier).sp,
                 fontWeight = FontWeight.Bold,
@@ -212,12 +212,12 @@ fun StatsScreen(
     }
 
     if (showResetDialog) {
-        AlertDialog(
+        AlzakerAlertDialog(
             onDismissRequest = { showResetDialog = false },
-            title = { Text("تصفير السجل") },
-            text = { Text("سيتم حذف جميع الإحصائيات (التسبيحات، السلاسل، الأذكار المكتملة). لا يمكن التراجع عن هذا الإجراء.") },
+            title = "تصفير السجل",
+            text = "سيتم حذف جميع الإحصائيات (التسبيحات، السلاسل، الأذكار المكتملة). لا يمكن التراجع عن هذا الإجراء.",
             confirmButton = {
-                TextButton(onClick = {
+                DialogActionButton("تصفير") {
                     zikrStatsStore.reset()
                     totalTasbih = 0
                     todayTasbih = 0
@@ -225,11 +225,9 @@ fun StatsScreen(
                     bestStreak = 0
                     completedAzkar = 0
                     showResetDialog = false
-                }) { Text("تصفير") }
+                }
             },
-            dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) { Text("إلغاء") }
-            },
+            dismissButton = { DialogActionButton("إلغاء") { showResetDialog = false } },
         )
     }
 }

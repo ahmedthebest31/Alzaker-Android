@@ -21,10 +21,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -290,13 +288,11 @@ fun TasbihCounter(
 
     val celebrationGoalValue = celebrationGoal
     if (celebrationGoalValue != null) {
-        AlertDialog(
+        AlzakerAlertDialog(
             onDismissRequest = { celebrationGoal = null },
-            title = { Text("أحسنت!") },
-            text = { Text("بارك الله فيك لقد وصلت لهدفك ($celebrationGoalValue) 🎉") },
-            confirmButton = {
-                TextButton(onClick = { celebrationGoal = null }) { Text("تم") }
-            },
+            title = "أحسنت!",
+            text = "بارك الله فيك لقد وصلت لهدفك ($celebrationGoalValue) 🎉",
+            confirmButton = { DialogActionButton("تم") { celebrationGoal = null } },
         )
     }
 }

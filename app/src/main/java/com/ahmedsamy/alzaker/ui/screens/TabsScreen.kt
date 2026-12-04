@@ -7,7 +7,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,7 +69,7 @@ import com.ahmedsamy.alzaker.util.Haptics
 /**
  * The tab container: a TopAppBar with a Settings gear (trailing/end), the
  * active tab's screen, and the translucent five-tab bottom bar. The fifth slot
- * is now "سجلّي" (My Zikr Log) instead of Settings.
+ * is "الإحصائيات" (Statistics) instead of Settings.
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -117,7 +118,6 @@ fun TabsScreen(
                     .navigationBarsPadding()
                     .onSizeChanged { tabBarHeightPx = it.height }
                     .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AppTab.entries.reversed().forEach { tab ->
@@ -128,6 +128,7 @@ fun TabsScreen(
                             Haptics.trigger(context, HapticFeedbackType.ImpactLight, settings.hapticsEnabled)
                             onTabSelected(tab)
                         },
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
@@ -186,7 +187,7 @@ private val AppTab.title: String
         AppTab.TASBIH -> "المسبحة"
         AppTab.ADHKAR -> "الأذكار"
         AppTab.FAVORITES -> "المفضلة"
-        AppTab.STATS -> "سجلّي"
+        AppTab.STATS -> "الإحصائيات"
     }
 
 /** Filled icon for the focused tab. */
@@ -214,11 +215,12 @@ private fun TabItem(
     tab: AppTab,
     selected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .padding(vertical = 6.dp)
             .semantics {
                 contentDescription = tab.title
                 role = Role.Tab
@@ -235,9 +237,18 @@ private fun TabItem(
         Text(
             text = tab.title,
             color = Color.White,
-            fontSize = 12.sp,
             fontFamily = AmiriFontFamily,
             textAlign = TextAlign.Center,
+            maxLines = 1,
+            softWrap = false,
+            style = TextStyle(fontSize = 12.sp),
+            // Shrinks instead of wrapping or truncating on compact screens or
+            // with a large system font scale.
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = 9.sp,
+                maxFontSize = 12.sp,
+                stepSize = 0.5.sp,
+            ),
         )
     }
 }
