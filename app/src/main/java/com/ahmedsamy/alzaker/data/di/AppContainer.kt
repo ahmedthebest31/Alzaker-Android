@@ -2,8 +2,10 @@ package com.ahmedsamy.alzaker.data.di
 
 import android.content.Context
 import com.ahmedsamy.alzaker.data.local.LocalDhikrDataSource
+import com.ahmedsamy.alzaker.data.local.SharedPreferencesSmartPromptStore
 import com.ahmedsamy.alzaker.data.local.SharedPreferencesTasbihStore
 import com.ahmedsamy.alzaker.data.local.SharedPreferencesZikrStatsStore
+import com.ahmedsamy.alzaker.data.local.SmartPromptStore
 import com.ahmedsamy.alzaker.data.local.TasbihStore
 import com.ahmedsamy.alzaker.data.local.ZikrStatsStore
 import com.ahmedsamy.alzaker.data.local.alzakerDataStore
@@ -50,5 +52,9 @@ class AppContainer(context: Context) {
 
     val zikrStatsStore: ZikrStatsStore by lazy {
         SharedPreferencesZikrStatsStore(appContext)
+    }
+
+    val smartPromptStore: SmartPromptStore by lazy {
+        SharedPreferencesSmartPromptStore(appContext)
     }
 }

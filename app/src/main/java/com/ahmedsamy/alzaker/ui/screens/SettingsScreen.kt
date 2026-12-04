@@ -2,8 +2,6 @@ package com.ahmedsamy.alzaker.ui.screens
 
 import android.Manifest
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -84,6 +82,7 @@ import com.ahmedsamy.alzaker.ui.theme.LegacyColors
 import com.ahmedsamy.alzaker.ui.theme.LocalFontSizeMultiplier
 import com.ahmedsamy.alzaker.ui.theme.ThemeName
 import com.ahmedsamy.alzaker.ui.theme.themeColors
+import com.ahmedsamy.alzaker.util.AppLinks
 import com.ahmedsamy.alzaker.util.Battery
 import com.ahmedsamy.alzaker.util.HapticFeedbackType
 import com.ahmedsamy.alzaker.util.Haptics
@@ -94,10 +93,7 @@ import com.ahmedsamy.alzaker.util.TimeFormat
 import com.ahmedsamy.alzaker.util.TimeFormat.Period
 import kotlinx.coroutines.delay
 
-// --- App and Donation Links (legacy settings.tsx constants) -----------------
-private const val ANDROID_STORE_URL = "https://play.google.com/store/apps/details?id=com.ahmedsamy.alzaker"
-private const val PAYPAL_URL = "https://www.paypal.com/paypalme/ahmedthebest31"
-private const val INSTAPAY_URL = "https://ipn.eg/S/ahmedsamyelkhouly/instapay/1KWwcR"
+// --- Settings-only constants ------------------------------------------------
 private const val DEFAULT_FONT_SIZE_MULTIPLIER = 1.0f
 private const val MIN_AUDIO_INTERVAL = IntervalValidation.MIN_AUDIO_INTERVAL
 private const val HIKMAH_RESET_INTERVAL = 60
@@ -189,13 +185,7 @@ fun SettingsScreen(
     }
 
     val openUrl: (String, String) -> Unit = { url, failureMessage ->
-        val opened = runCatching {
-            context.startActivity(
-                Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-            true
-        }.getOrDefault(false)
-        if (!opened) showToast(failureMessage)
+        if (!AppLinks.open(context, url)) showToast(failureMessage)
     }
 
     val handleTadhkirToggle: (Boolean) -> Unit = { value ->
@@ -328,14 +318,13 @@ fun SettingsScreen(
     }
 
     val shareApp: () -> Unit = {
-        val message = "✨ تطبيق \"الذاكر\" يساعدك على ذكر الله، حمله الآن! ✨\n$ANDROID_STORE_URL"
-        val opened = Share.shareText(context, message)
+        val opened = Share.shareText(context, AppLinks.SHARE_MESSAGE)
         if (!opened) showToast("فشل في مشاركة التطبيق.")
     }
 
-    val rateApp: () -> Unit = { openUrl(ANDROID_STORE_URL, "فشل في فتح متجر التطبيقات.") }
-    val donatePayPal: () -> Unit = { openUrl(PAYPAL_URL, "فشل فتح رابط باي بال.") }
-    val donateInstaPay: () -> Unit = { openUrl(INSTAPAY_URL, "فشل فتح رابط انستا باي.") }
+    val rateApp: () -> Unit = { openUrl(AppLinks.ANDROID_STORE_URL, "فشل في فتح متجر التطبيقات.") }
+    val donatePayPal: () -> Unit = { openUrl(AppLinks.PAYPAL_URL, "فشل فتح رابط باي بال.") }
+    val donateInstaPay: () -> Unit = { openUrl(AppLinks.INSTAPAY_URL, "فشل فتح رابط انستا باي.") }
 
     AppBackground(colors = themeColors(themeName), modifier = modifier) {
         Column(
