@@ -279,6 +279,15 @@ fun SettingsScreen(
         showToast(if (value) "تم تفعيل الاهتزاز." else "تم تعطيل الاهتزاز.")
     }
 
+    val handleMediaStreamToggle: (Boolean) -> Unit = { value ->
+        appViewModel.setPlayReminderViaMediaStream(value)
+        Haptics.trigger(context, HapticFeedbackType.ImpactLight, hapticsEnabled)
+        showToast(
+            if (value) "تم تشغيل التذكير عبر صوت الوسائط."
+            else "تم تشغيل التذكير عبر صوت الإشعارات.",
+        )
+    }
+
     val handleQuietHoursToggle: (Boolean) -> Unit = { value ->
         appViewModel.setQuietHoursEnabled(value)
         showToast(if (value) "تم تفعيل وضع عدم الإزعاج." else "تم تعطيل وضع عدم الإزعاج.")
@@ -534,6 +543,22 @@ fun SettingsScreen(
                         }
                     }
                 }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 15.dp)
+                        .height(1.dp)
+                        .background(Color.White.copy(alpha = 0.1f)),
+                )
+                SettingRow(
+                    label = "تشغيل التذكير عبر صوت الوسائط",
+                    description = "يسمح بسماع الأذكار الصوتية حتى عند وضع الهاتف على الصامت (Mute)",
+                    value = settings.playReminderViaMediaStream,
+                    onValueChange = handleMediaStreamToggle,
+                    accessibilityHint = "يستخدم صوت الوسائط بدلاً من صوت الإشعارات.",
+                    fontSizeMultiplier = fontSizeMultiplier,
+                    checkedTrackColor = theme.accent,
+                )
             }
 
             SettingsSection(
@@ -886,6 +911,7 @@ private fun SettingRow(
     onValueChange: (Boolean) -> Unit,
     accessibilityHint: String?,
     fontSizeMultiplier: Float,
+    checkedTrackColor: Color = LegacyColors.LightBlue,
 ) {
     Row(
         modifier = Modifier
@@ -932,7 +958,7 @@ private fun SettingRow(
             colors = SwitchDefaults.colors(
                 checkedThumbColor = LegacyColors.OffWhite,
                 uncheckedThumbColor = LegacyColors.OffWhite,
-                checkedTrackColor = LegacyColors.LightBlue,
+                checkedTrackColor = checkedTrackColor,
                 uncheckedTrackColor = LegacyColors.MediumGray,
             ),
         )

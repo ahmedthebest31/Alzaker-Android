@@ -63,6 +63,9 @@ class AppViewModel(
     fun setAudioVolume(volume: Float): Job =
         effectiveScope.launch { settingsRepository.setAudioVolume(volume) }
 
+    fun setPlayReminderViaMediaStream(enabled: Boolean): Job =
+        effectiveScope.launch { settingsRepository.setPlayReminderViaMediaStream(enabled) }
+
     fun setQuietHoursEnabled(enabled: Boolean): Job =
         effectiveScope.launch { settingsRepository.setQuietHoursEnabled(enabled) }
 

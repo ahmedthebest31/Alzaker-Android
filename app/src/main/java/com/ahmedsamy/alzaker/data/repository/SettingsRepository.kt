@@ -21,6 +21,9 @@ interface SettingsRepository {
 
     suspend fun setAudioVolume(volume: Float)
 
+    /** Routes Zikr reminder audio over the media stream instead of notification audio. */
+    suspend fun setPlayReminderViaMediaStream(enabled: Boolean)
+
     suspend fun setIsTadhkirEnabled(enabled: Boolean)
 
     suspend fun setTadhkirIntervalMinutes(minutes: Int)

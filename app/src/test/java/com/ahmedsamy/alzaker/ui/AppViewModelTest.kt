@@ -26,6 +26,8 @@ private class FakeSettingsRepository(initial: AppSettings = AppSettings()) : Set
     override suspend fun setFontSizeMultiplier(multiplier: Float) = state.update { it.copy(fontSizeMultiplier = multiplier) }
     override suspend fun setHapticsEnabled(enabled: Boolean) = state.update { it.copy(hapticsEnabled = enabled) }
     override suspend fun setAudioVolume(volume: Float) = state.update { it.copy(audioVolume = volume) }
+    override suspend fun setPlayReminderViaMediaStream(enabled: Boolean) =
+        state.update { it.copy(playReminderViaMediaStream = enabled) }
     override suspend fun setIsTadhkirEnabled(enabled: Boolean) = state.update { it.copy(isTadhkirEnabled = enabled) }
     override suspend fun setTadhkirIntervalMinutes(minutes: Int) = state.update { it.copy(tadhkirIntervalMinutes = minutes) }
     override suspend fun setIsHikmahEnabled(enabled: Boolean) = state.update { it.copy(isHikmahEnabled = enabled) }
@@ -151,6 +153,13 @@ class AppViewModelTest {
         val (vm, settings, _) = newViewModel(scope = this)
         vm.setThemeName("dark").join()
         assertEquals("dark", settings.state.value.themeName)
+    }
+
+    @Test
+    fun mediaStreamSettingPersists() = runBlocking {
+        val (vm, settings, _) = newViewModel(scope = this)
+        vm.setPlayReminderViaMediaStream(true).join()
+        assertTrue(settings.state.value.playReminderViaMediaStream)
     }
 
     @Test

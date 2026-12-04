@@ -14,8 +14,18 @@ import android.net.Uri
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import com.ahmedsamy.alzaker.AlzakerApp
 import com.ahmedsamy.alzaker.R
 import kotlin.random.Random
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Foreground service that plays one random audio drop from
@@ -29,6 +39,8 @@ class AudioReminderService : Service() {
     private var mediaPlayer: MediaPlayer? = null
     private var mediaSession: MediaSession? = null
     private var audioFocusManager: AudioFocusManager? = null
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var playbackJob: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -59,24 +71,41 @@ class AudioReminderService : Service() {
             stopPlayback()
             return START_NOT_STICKY
         }
-        startPlayback()
+        playbackJob?.cancel()
+        playbackJob = serviceScope.launch {
+            // DataStore is suspend-only; read off the main thread so the
+            // foreground notification is never delayed by disk I/O.
+            val playViaMediaStream = withContext(Dispatchers.IO) {
+                runCatching {
+                    (application as AlzakerApp).container.settingsRepository.settings.first()
+                        .playReminderViaMediaStream
+                }.getOrDefault(false)
+            }
+            if (isActive) startPlayback(playViaMediaStream)
+        }
         return START_NOT_STICKY
     }
 
     private fun buildForegroundNotification(): Notification =
         NotificationCompat.Builder(this, NotificationChannels.TADHKIR_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("الذاكر")
-            .setContentText("تذكير")
+            .setContentTitle(NOTIFICATION_TITLE)
+            .setContentText(NOTIFICATION_TEXT)
             .setOngoing(true)
             .build()
 
-    private fun startPlayback() {
+    private fun startPlayback(playViaMediaStream: Boolean) {
         val player = MediaPlayer()
         mediaPlayer = player
         player.setAudioAttributes(
             AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setUsage(
+                    if (playViaMediaStream) {
+                        AudioAttributes.USAGE_MEDIA
+                    } else {
+                        AudioAttributes.USAGE_ASSISTANCE_SONIFICATION
+                    },
+                )
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .build(),
         )
@@ -121,6 +150,8 @@ class AudioReminderService : Service() {
     }
 
     private fun stopPlayback() {
+        playbackJob?.cancel()
+        playbackJob = null
         releaseResources()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -142,12 +173,15 @@ class AudioReminderService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        serviceScope.cancel()
         releaseResources()
     }
 
     private companion object {
         const val TAG = "AudioReminderService"
         const val FOREGROUND_NOTIFICATION_ID = 1002
+        const val NOTIFICATION_TITLE = "أبقِ لسانك رطباً بذكر الله"
+        const val NOTIFICATION_TEXT = "تذكير لطيف بذكر الله"
         val AUDIO_DROP_RES_IDS = intArrayOf(
             R.raw.audio_drop_1,
             R.raw.audio_drop_2,

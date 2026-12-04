@@ -10,6 +10,7 @@ data class AppSettings(
     val fontSizeMultiplier: Float = DEFAULT_FONT_SIZE_MULTIPLIER,
     val hapticsEnabled: Boolean = DEFAULT_HAPTICS_ENABLED,
     val audioVolume: Float = DEFAULT_AUDIO_VOLUME,
+    val playReminderViaMediaStream: Boolean = DEFAULT_PLAY_REMINDER_VIA_MEDIA_STREAM,
     val isTadhkirEnabled: Boolean = false,
     val tadhkirIntervalMinutes: Int = DEFAULT_TADHKIR_INTERVAL_MINUTES,
     val isHikmahEnabled: Boolean = false,
@@ -23,6 +24,7 @@ data class AppSettings(
         const val DEFAULT_FONT_SIZE_MULTIPLIER = 1.0f
         const val DEFAULT_HAPTICS_ENABLED = true
         const val DEFAULT_AUDIO_VOLUME = 1.0f
+        const val DEFAULT_PLAY_REMINDER_VIA_MEDIA_STREAM = false
         const val DEFAULT_TADHKIR_INTERVAL_MINUTES = 15
         const val DEFAULT_HIKMAH_INTERVAL_MINUTES = 5
         const val DEFAULT_QUIET_START = "22:00"

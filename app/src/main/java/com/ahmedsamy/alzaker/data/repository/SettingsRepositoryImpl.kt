@@ -46,6 +46,10 @@ class SettingsRepositoryImpl(
         dataStore.edit { prefs -> prefs[Keys.AUDIO_VOLUME] = volume }
     }
 
+    override suspend fun setPlayReminderViaMediaStream(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.PLAY_REMINDER_VIA_MEDIA_STREAM] = enabled }
+    }
+
     override suspend fun setIsTadhkirEnabled(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[Keys.TADHKIR_ENABLED] = enabled }
     }
@@ -80,6 +84,8 @@ class SettingsRepositoryImpl(
         fontSizeMultiplier = this[Keys.FONT_SIZE_MULTIPLIER] ?: AppSettings.DEFAULT_FONT_SIZE_MULTIPLIER,
         hapticsEnabled = this[Keys.HAPTICS_ENABLED] ?: AppSettings.DEFAULT_HAPTICS_ENABLED,
         audioVolume = this[Keys.AUDIO_VOLUME] ?: AppSettings.DEFAULT_AUDIO_VOLUME,
+        playReminderViaMediaStream = this[Keys.PLAY_REMINDER_VIA_MEDIA_STREAM]
+            ?: AppSettings.DEFAULT_PLAY_REMINDER_VIA_MEDIA_STREAM,
         isTadhkirEnabled = this[Keys.TADHKIR_ENABLED] ?: false,
         tadhkirIntervalMinutes = this[Keys.TADHKIR_INTERVAL] ?: AppSettings.DEFAULT_TADHKIR_INTERVAL_MINUTES,
         isHikmahEnabled = this[Keys.HIKMAH_ENABLED] ?: false,
@@ -95,6 +101,7 @@ class SettingsRepositoryImpl(
         val FONT_SIZE_MULTIPLIER = floatPreferencesKey("font_size_multiplier")
         val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
         val AUDIO_VOLUME = floatPreferencesKey("audio_volume")
+        val PLAY_REMINDER_VIA_MEDIA_STREAM = booleanPreferencesKey("play_reminder_via_media_stream")
         val TADHKIR_ENABLED = booleanPreferencesKey("tadhkir_enabled")
         val TADHKIR_INTERVAL = intPreferencesKey("tadhkir_interval")
         val HIKMAH_ENABLED = booleanPreferencesKey("hikmah_enabled")
