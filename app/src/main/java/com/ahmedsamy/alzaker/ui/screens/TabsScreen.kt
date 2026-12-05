@@ -155,6 +155,7 @@ fun TabsScreen(
                     AppTab.TASBIH -> TasbihScreen(
                         themeName = themeName,
                         hapticsEnabled = settings.hapticsEnabled,
+                        clickSoundEnabled = settings.tasbihClickSoundEnabled,
                         tasbihStore = tasbihStore,
                         zikrStatsStore = zikrStatsStore,
                     )

@@ -25,6 +25,8 @@ private class FakeSettingsRepository(initial: AppSettings = AppSettings()) : Set
     override suspend fun setThemeName(name: String) = state.update { it.copy(themeName = name) }
     override suspend fun setFontSizeMultiplier(multiplier: Float) = state.update { it.copy(fontSizeMultiplier = multiplier) }
     override suspend fun setHapticsEnabled(enabled: Boolean) = state.update { it.copy(hapticsEnabled = enabled) }
+    override suspend fun setTasbihClickSoundEnabled(enabled: Boolean) =
+        state.update { it.copy(tasbihClickSoundEnabled = enabled) }
     override suspend fun setAudioVolume(volume: Float) = state.update { it.copy(audioVolume = volume) }
     override suspend fun setPlayReminderViaMediaStream(enabled: Boolean) =
         state.update { it.copy(playReminderViaMediaStream = enabled) }
@@ -160,6 +162,14 @@ class AppViewModelTest {
         val (vm, settings, _) = newViewModel(scope = this)
         vm.setPlayReminderViaMediaStream(true).join()
         assertTrue(settings.state.value.playReminderViaMediaStream)
+    }
+
+    @Test
+    fun tasbihClickSoundSettingPersists() = runBlocking {
+        val (vm, settings, _) = newViewModel(scope = this)
+        assertTrue(settings.state.value.tasbihClickSoundEnabled)
+        vm.setTasbihClickSoundEnabled(false).join()
+        assertFalse(settings.state.value.tasbihClickSoundEnabled)
     }
 
     @Test

@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ahmedsamy.alzaker.audio.TasbihSoundPlayer
 import com.ahmedsamy.alzaker.ui.theme.AmiriFontFamily
 import com.ahmedsamy.alzaker.ui.theme.Gold
 import com.ahmedsamy.alzaker.ui.theme.LocalFontSizeMultiplier
@@ -66,6 +68,7 @@ fun TasbihCounter(
     showGoalInput: Boolean = false,
     modifier: Modifier = Modifier,
     hapticsEnabled: Boolean = true,
+    clickSoundEnabled: Boolean = true,
     externalCount: Int? = null,
     externalGoal: Int? = null,
     onCountChange: ((Int) -> Unit)? = null,
@@ -76,6 +79,15 @@ fun TasbihCounter(
     val context = LocalContext.current
     val fontSizeMultiplier = LocalFontSizeMultiplier.current
     val primaryColor = MaterialTheme.colorScheme.primary
+
+    // The player is only created while the click is enabled; toggling the
+    // setting releases the old pool and creates a fresh one.
+    val soundPlayer = remember(clickSoundEnabled) {
+        if (clickSoundEnabled) TasbihSoundPlayer(context) else null
+    }
+    DisposableEffect(soundPlayer) {
+        onDispose { soundPlayer?.release() }
+    }
 
     // In external mode the count and goal are owned by the caller (the tasbih
     // tab binds them to TasbihStore, a goal of 0 meaning "no goal"); otherwise
@@ -112,6 +124,7 @@ fun TasbihCounter(
 
     fun incrementCount() {
         Haptics.trigger(context, HapticFeedbackType.ImpactMedium, hapticsEnabled)
+        soundPlayer?.play()
         val newCount = count + 1
         setCountValue(newCount)
         onIncrement?.invoke()

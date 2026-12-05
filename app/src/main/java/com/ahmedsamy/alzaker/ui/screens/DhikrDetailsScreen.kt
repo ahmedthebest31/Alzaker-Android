@@ -21,6 +21,7 @@ fun DhikrDetailsScreen(
     repeat: Int,
     themeName: ThemeName,
     hapticsEnabled: Boolean,
+    clickSoundEnabled: Boolean,
     zikrStatsStore: ZikrStatsStore,
     modifier: Modifier = Modifier,
 ) {
@@ -30,6 +31,7 @@ fun DhikrDetailsScreen(
             initialRepeatCount = repeat,
             showGoalInput = false,
             hapticsEnabled = hapticsEnabled,
+            clickSoundEnabled = clickSoundEnabled,
             modifier = Modifier,
             onGoalReached = { zikrStatsStore.recordDhikrCompleted() },
         )

@@ -148,6 +148,7 @@ class MainActivity : ComponentActivity() {
                                     repeat = route.repeat,
                                     themeName = themeName,
                                     hapticsEnabled = settings.hapticsEnabled,
+                                    clickSoundEnabled = settings.tasbihClickSoundEnabled,
                                     zikrStatsStore = zikrStatsStore,
                                 )
                                 Route.Settings -> SettingsScreen(

@@ -60,6 +60,9 @@ class AppViewModel(
     fun setHapticsEnabled(enabled: Boolean): Job =
         effectiveScope.launch { settingsRepository.setHapticsEnabled(enabled) }
 
+    fun setTasbihClickSoundEnabled(enabled: Boolean): Job =
+        effectiveScope.launch { settingsRepository.setTasbihClickSoundEnabled(enabled) }
+
     fun setAudioVolume(volume: Float): Job =
         effectiveScope.launch { settingsRepository.setAudioVolume(volume) }
 
