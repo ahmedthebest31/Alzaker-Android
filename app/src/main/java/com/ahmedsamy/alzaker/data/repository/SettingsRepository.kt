@@ -19,6 +19,9 @@ interface SettingsRepository {
 
     suspend fun setHapticsEnabled(enabled: Boolean)
 
+    /** Enables the soft bead click played on every valid tasbih increment. */
+    suspend fun setTasbihClickSoundEnabled(enabled: Boolean)
+
     suspend fun setAudioVolume(volume: Float)
 
     /** Routes Zikr reminder audio over the media stream instead of notification audio. */

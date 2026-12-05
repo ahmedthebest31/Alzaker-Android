@@ -28,6 +28,7 @@ import com.ahmedsamy.alzaker.ui.theme.themeColors
 fun TasbihScreen(
     themeName: ThemeName,
     hapticsEnabled: Boolean,
+    clickSoundEnabled: Boolean,
     tasbihStore: TasbihStore,
     zikrStatsStore: ZikrStatsStore,
     modifier: Modifier = Modifier,
@@ -48,6 +49,7 @@ fun TasbihScreen(
         TasbihCounter(
             showGoalInput = true,
             hapticsEnabled = hapticsEnabled,
+            clickSoundEnabled = clickSoundEnabled,
             modifier = Modifier,
             externalCount = count,
             externalGoal = goal,

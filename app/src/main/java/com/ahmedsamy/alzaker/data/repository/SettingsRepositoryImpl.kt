@@ -42,6 +42,10 @@ class SettingsRepositoryImpl(
         dataStore.edit { prefs -> prefs[Keys.HAPTICS_ENABLED] = enabled }
     }
 
+    override suspend fun setTasbihClickSoundEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.TASBIH_CLICK_SOUND_ENABLED] = enabled }
+    }
+
     override suspend fun setAudioVolume(volume: Float) {
         dataStore.edit { prefs -> prefs[Keys.AUDIO_VOLUME] = volume }
     }
@@ -83,6 +87,8 @@ class SettingsRepositoryImpl(
         themeName = this[Keys.THEME_NAME] ?: AppSettings.DEFAULT_THEME_NAME,
         fontSizeMultiplier = this[Keys.FONT_SIZE_MULTIPLIER] ?: AppSettings.DEFAULT_FONT_SIZE_MULTIPLIER,
         hapticsEnabled = this[Keys.HAPTICS_ENABLED] ?: AppSettings.DEFAULT_HAPTICS_ENABLED,
+        tasbihClickSoundEnabled = this[Keys.TASBIH_CLICK_SOUND_ENABLED]
+            ?: AppSettings.DEFAULT_TASBIH_CLICK_SOUND_ENABLED,
         audioVolume = this[Keys.AUDIO_VOLUME] ?: AppSettings.DEFAULT_AUDIO_VOLUME,
         playReminderViaMediaStream = this[Keys.PLAY_REMINDER_VIA_MEDIA_STREAM]
             ?: AppSettings.DEFAULT_PLAY_REMINDER_VIA_MEDIA_STREAM,
@@ -100,6 +106,7 @@ class SettingsRepositoryImpl(
         val THEME_NAME = stringPreferencesKey("theme_name")
         val FONT_SIZE_MULTIPLIER = floatPreferencesKey("font_size_multiplier")
         val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
+        val TASBIH_CLICK_SOUND_ENABLED = booleanPreferencesKey("tasbih_click_sound_enabled")
         val AUDIO_VOLUME = floatPreferencesKey("audio_volume")
         val PLAY_REMINDER_VIA_MEDIA_STREAM = booleanPreferencesKey("play_reminder_via_media_stream")
         val TADHKIR_ENABLED = booleanPreferencesKey("tadhkir_enabled")

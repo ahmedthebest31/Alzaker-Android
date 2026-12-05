@@ -117,7 +117,8 @@ private enum class SettingsDialog {
  * Settings tab mirroring the legacy app/(tabs)/settings.tsx: theme selector
  * (five circles), font-size slider with reset, audible tadhkir reminder
  * (>= 15 min) and silent hikmah reminder (>= 1 min) toggles with interval
- * inputs, haptics toggle, quiet hours (12h inputs persisted as 24h), and the
+ * inputs, haptics and tasbih click sound toggles, quiet hours (12h inputs
+ * persisted as 24h), and the
  * about section (share / rate / donate). Every label, hint, toast and alert
  * string matches the legacy copy exactly.
  */
@@ -267,6 +268,15 @@ fun SettingsScreen(
             Haptics.trigger(context, HapticFeedbackType.NotificationSuccess, enabled = true)
         }
         showToast(if (value) "تم تفعيل الاهتزاز." else "تم تعطيل الاهتزاز.")
+    }
+
+    val handleTasbihClickSoundToggle: (Boolean) -> Unit = { value ->
+        appViewModel.setTasbihClickSoundEnabled(value)
+        Haptics.trigger(context, HapticFeedbackType.ImpactLight, hapticsEnabled)
+        showToast(
+            if (value) "تم تفعيل صوت نقرة المسبحة."
+            else "تم تعطيل صوت نقرة المسبحة.",
+        )
     }
 
     val handleMediaStreamToggle: (Boolean) -> Unit = { value ->
@@ -608,7 +618,7 @@ fun SettingsScreen(
             }
 
             SettingsSection(
-                title = "الاهتزاز",
+                title = "الاهتزاز والصوت",
                 fontSizeMultiplier = fontSizeMultiplier,
                 modifier = Modifier.padding(bottom = 20.dp),
             ) {
@@ -618,6 +628,14 @@ fun SettingsScreen(
                     value = hapticsEnabled,
                     onValueChange = handleHapticsToggle,
                     accessibilityHint = "يتحكم في الاهتزازات التفاعلية داخل التطبيق.",
+                    fontSizeMultiplier = fontSizeMultiplier,
+                )
+                SettingRow(
+                    label = "صوت نقرة المسبحة",
+                    description = "إصدار صوت نقرة خفيف عند كل تسبيحة",
+                    value = settings.tasbihClickSoundEnabled,
+                    onValueChange = handleTasbihClickSoundToggle,
+                    accessibilityHint = "عند التفعيل، يصدر صوت نقرة خفيف عند كل تسبيحة.",
                     fontSizeMultiplier = fontSizeMultiplier,
                 )
             }
