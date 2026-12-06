@@ -115,6 +115,44 @@ class AppViewModel(
 
     fun isFavorite(id: Int): Boolean = favoriteIds.value.contains(id)
 
+    var adhkarSelectedCategory: String = DhikrRepository.ALL_CATEGORIES
+        private set
+
+    var adhkarListScrollIndex: Int = 0
+        private set
+
+    var adhkarListScrollOffset: Int = 0
+        private set
+
+    /**
+     * Updates the Adhkar library category filter. When the category actually
+     * changes, the saved list scroll is reset so the new list starts at the top.
+     */
+    fun selectAdhkarCategory(category: String) {
+        if (category == adhkarSelectedCategory) return
+        adhkarSelectedCategory = category
+        adhkarListScrollIndex = 0
+        adhkarListScrollOffset = 0
+    }
+
+    /** Persists the Adhkar library list scroll position across navigation. */
+    fun saveAdhkarListScroll(index: Int, offset: Int) {
+        adhkarListScrollIndex = index
+        adhkarListScrollOffset = offset
+    }
+
+    var favoritesListScrollIndex: Int = 0
+        private set
+
+    var favoritesListScrollOffset: Int = 0
+        private set
+
+    /** Persists the Favorites list scroll position across navigation. */
+    fun saveFavoritesListScroll(index: Int, offset: Int) {
+        favoritesListScrollIndex = index
+        favoritesListScrollOffset = offset
+    }
+
     companion object {
         val Factory = viewModelFactory {
             initializer {

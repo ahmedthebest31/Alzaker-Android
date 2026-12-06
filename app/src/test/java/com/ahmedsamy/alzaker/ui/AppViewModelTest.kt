@@ -204,4 +204,58 @@ class AppViewModelTest {
         assertFalse(result)
         assertFalse(favorites.isFavorite(5))
     }
+
+    @Test
+    fun adhkarScrollPositionIsPreservedAcrossNavigation() = runBlocking {
+        val (vm, _, _) = newViewModel(scope = this)
+
+        vm.selectAdhkarCategory("أذكار الصباح والمساء")
+        vm.saveAdhkarListScroll(index = 7, offset = 240)
+
+        // Simulates returning from DhikrDetailsScreen: the ViewModel survives and
+        // the screen reads these values as initial LazyListState state.
+        assertEquals("أذكار الصباح والمساء", vm.adhkarSelectedCategory)
+        assertEquals(7, vm.adhkarListScrollIndex)
+        assertEquals(240, vm.adhkarListScrollOffset)
+    }
+
+    @Test
+    fun selectingDifferentAdhkarCategoryResetsScrollToTop() = runBlocking {
+        val (vm, _, _) = newViewModel(scope = this)
+
+        vm.selectAdhkarCategory("أذكار الصباح والمساء")
+        vm.saveAdhkarListScroll(index = 5, offset = 120)
+
+        vm.selectAdhkarCategory("أذكار بعد السلام من الصلاة المفروضة")
+
+        assertEquals("أذكار بعد السلام من الصلاة المفروضة", vm.adhkarSelectedCategory)
+        assertEquals(0, vm.adhkarListScrollIndex)
+        assertEquals(0, vm.adhkarListScrollOffset)
+    }
+
+    @Test
+    fun selectingSameAdhkarCategoryKeepsScrollPosition() = runBlocking {
+        val (vm, _, _) = newViewModel(scope = this)
+
+        vm.selectAdhkarCategory("أذكار الصباح والمساء")
+        vm.saveAdhkarListScroll(index = 5, offset = 120)
+
+        vm.selectAdhkarCategory("أذكار الصباح والمساء")
+
+        assertEquals("أذكار الصباح والمساء", vm.adhkarSelectedCategory)
+        assertEquals(5, vm.adhkarListScrollIndex)
+        assertEquals(120, vm.adhkarListScrollOffset)
+    }
+
+    @Test
+    fun favoritesScrollPositionIsPreservedAcrossNavigation() = runBlocking {
+        val (vm, _, _) = newViewModel(scope = this)
+
+        vm.saveFavoritesListScroll(index = 4, offset = 96)
+
+        // Simulates returning from DhikrDetailsScreen: the ViewModel survives and
+        // the screen reads these values as initial LazyListState state.
+        assertEquals(4, vm.favoritesListScrollIndex)
+        assertEquals(96, vm.favoritesListScrollOffset)
+    }
 }

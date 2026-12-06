@@ -16,13 +16,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +52,7 @@ import com.ahmedsamy.alzaker.ui.theme.ThemeName
 import com.ahmedsamy.alzaker.ui.theme.themeColors
 import com.ahmedsamy.alzaker.util.HapticFeedbackType
 import com.ahmedsamy.alzaker.util.Haptics
+import kotlinx.coroutines.launch
 
 /**
  * Adhkar tab mirroring the legacy app/(tabs)/adhkar.tsx: a horizontal
@@ -70,8 +74,20 @@ fun AdhkarScreen(
     val settings by appViewModel.settings.collectAsStateWithLifecycle()
     val favoriteIds by appViewModel.favoriteIds.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
-    var selectedCategory by remember { mutableStateOf(DhikrRepository.ALL_CATEGORIES) }
+    var selectedCategory by remember { mutableStateOf(appViewModel.adhkarSelectedCategory) }
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = appViewModel.adhkarListScrollIndex,
+        initialFirstVisibleItemScrollOffset = appViewModel.adhkarListScrollOffset,
+    )
+
+    LaunchedEffect(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset) {
+        appViewModel.saveAdhkarListScroll(
+            index = listState.firstVisibleItemIndex,
+            offset = listState.firstVisibleItemScrollOffset,
+        )
+    }
 
     val filtered: List<DhikrItem> = remember(selectedCategory) {
         if (selectedCategory == DhikrRepository.ALL_CATEGORIES) {
@@ -89,11 +105,18 @@ fun AdhkarScreen(
             CategoryFilter(
                 categories = appViewModel.dhikrRepository.categories,
                 selected = selectedCategory,
-                onSelect = { selectedCategory = it },
+                onSelect = { category ->
+                    if (category != selectedCategory) {
+                        selectedCategory = category
+                        appViewModel.selectAdhkarCategory(category)
+                        coroutineScope.launch { listState.scrollToItem(0) }
+                    }
+                },
                 hapticsEnabled = settings.hapticsEnabled,
             )
 
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),

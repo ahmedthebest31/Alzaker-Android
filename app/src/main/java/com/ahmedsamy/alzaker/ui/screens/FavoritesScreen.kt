@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
@@ -58,6 +59,17 @@ fun FavoritesScreen(
 ) {
     val settings by appViewModel.settings.collectAsStateWithLifecycle()
     val favoriteIds by appViewModel.favoriteIds.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = appViewModel.favoritesListScrollIndex,
+        initialFirstVisibleItemScrollOffset = appViewModel.favoritesListScrollOffset,
+    )
+
+    LaunchedEffect(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset) {
+        appViewModel.saveFavoritesListScroll(
+            index = listState.firstVisibleItemIndex,
+            offset = listState.firstVisibleItemScrollOffset,
+        )
+    }
 
     var isLoading by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
@@ -137,6 +149,7 @@ fun FavoritesScreen(
 
                 else -> {
                     LazyColumn(
+                        state = listState,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 100.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
