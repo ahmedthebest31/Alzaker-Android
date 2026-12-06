@@ -301,6 +301,83 @@ class SmartPromptManagerTest {
         assertNull(manager.evaluate(totalTasbih = 0, currentStreak = 0, nowMillis = base + 2 * day + hour))
     }
 
+    @Test
+    fun ratingIsSuppressedWithoutPlayStore() {
+        val store = FakeSmartPromptStore().apply { firstOpen = base }
+        val manager = SmartPromptManager(store)
+
+        assertNull(
+            manager.evaluate(
+                totalTasbih = 0,
+                currentStreak = 0,
+                nowMillis = base + 2 * day,
+                playStoreInstalled = false,
+            ),
+        )
+        // Suppressed prompts must not start the global cooldown.
+        assertEquals(0L, store.lastGlobalPromptAtMillis())
+    }
+
+    @Test
+    fun ratingIsSuppressedWithoutPlayStoreAtTasbihMilestone() {
+        val manager = managerAt(base)
+
+        assertNull(
+            manager.evaluate(
+                totalTasbih = SmartPromptManager.RATING_MIN_TASBIH,
+                currentStreak = 0,
+                nowMillis = base + hour,
+                playStoreInstalled = false,
+            ),
+        )
+    }
+
+    @Test
+    fun shareIsStillOfferedWithoutPlayStore() {
+        val manager = managerAt(base)
+
+        assertEquals(
+            SmartPromptType.SHARE,
+            manager.evaluate(
+                totalTasbih = SmartPromptManager.SHARE_MIN_TASBIH,
+                currentStreak = 0,
+                nowMillis = base + hour,
+                playStoreInstalled = false,
+            ),
+        )
+    }
+
+    @Test
+    fun ratingEligibilityDependsOnPlayStore() {
+        val now = base + 2 * day
+        val record = SmartPromptRecord()
+
+        assertFalse(
+            SmartPromptManager.isEligible(
+                type = SmartPromptType.RATING,
+                nowMillis = now,
+                firstOpenAtMillis = base,
+                lastGlobalPromptAtMillis = 0L,
+                record = record,
+                totalTasbih = 0,
+                currentStreak = 0,
+                playStoreInstalled = false,
+            ),
+        )
+        assertTrue(
+            SmartPromptManager.isEligible(
+                type = SmartPromptType.RATING,
+                nowMillis = now,
+                firstOpenAtMillis = base,
+                lastGlobalPromptAtMillis = 0L,
+                record = record,
+                totalTasbih = 0,
+                currentStreak = 0,
+                playStoreInstalled = true,
+            ),
+        )
+    }
+
     private fun managerAt(firstOpenAt: Long): SmartPromptManager =
         SmartPromptManager(FakeSmartPromptStore().apply { firstOpen = firstOpenAt })
 

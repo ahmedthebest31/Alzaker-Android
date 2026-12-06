@@ -305,7 +305,9 @@ fun TasbihCounter(
             onDismissRequest = { celebrationGoal = null },
             title = "أحسنت!",
             text = "بارك الله فيك لقد وصلت لهدفك ($celebrationGoalValue) 🎉",
-            confirmButton = { DialogActionButton("تم") { celebrationGoal = null } },
+            confirmButton = {
+                DialogActionButton(text = "تم", onClick = { celebrationGoal = null })
+            },
         )
     }
 }

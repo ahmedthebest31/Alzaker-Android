@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import com.ahmedsamy.alzaker.ui.components.AlzakerAlertDialog
 import com.ahmedsamy.alzaker.ui.components.AppBackground
 import com.ahmedsamy.alzaker.ui.components.DialogActionButton
+import com.ahmedsamy.alzaker.ui.components.DialogActionStyle
 import com.ahmedsamy.alzaker.ui.theme.AmiriFontFamily
 import com.ahmedsamy.alzaker.ui.theme.LocalFontSizeMultiplier
 import com.ahmedsamy.alzaker.ui.theme.ThemeName
@@ -233,12 +234,21 @@ fun OnboardingScreen(
             text = "يحتاج التطبيق إلى إذن الإشعارات لإرسال التذكيرات الصوتية. " +
                 "يرجى تفعيل الإشعارات من إعدادات الجهاز.",
             confirmButton = {
-                DialogActionButton("فتح الإعدادات") {
-                    showPermissionDialog = false
-                    Permissions.openNotificationSettings(context)
-                }
+                DialogActionButton(
+                    text = "فتح الإعدادات",
+                    onClick = {
+                        showPermissionDialog = false
+                        Permissions.openNotificationSettings(context)
+                    },
+                )
             },
-            dismissButton = { DialogActionButton("إلغاء") { showPermissionDialog = false } },
+            dismissButton = {
+                DialogActionButton(
+                    text = "إلغاء",
+                    onClick = { showPermissionDialog = false },
+                    style = DialogActionStyle.Secondary,
+                )
+            },
         )
     }
 }

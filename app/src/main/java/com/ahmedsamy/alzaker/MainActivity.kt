@@ -43,9 +43,9 @@ import com.ahmedsamy.alzaker.ui.theme.ThemeName
 import com.ahmedsamy.alzaker.util.Accessibility
 import com.ahmedsamy.alzaker.util.AppLinks
 import com.ahmedsamy.alzaker.util.Clipboard
-import com.ahmedsamy.alzaker.util.InAppReview
 import com.ahmedsamy.alzaker.util.Share
 import com.ahmedsamy.alzaker.util.SmartPromptManager
+import com.ahmedsamy.alzaker.util.StoreAvailability
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
@@ -78,6 +78,9 @@ class MainActivity : ComponentActivity() {
 
             var appToastMessage by remember { mutableStateOf<String?>(null) }
             val smartPromptManager = remember { SmartPromptManager(smartPromptStore) }
+            // Resolved once per process: a de-Googled device without the Play
+            // Store must never be shown the rating prompt.
+            val playStoreInstalled = remember { StoreAvailability.isPlayStoreInstalled(context) }
             var activeSmartPrompt by remember { mutableStateOf<SmartPromptType?>(null) }
             var smartPromptEvaluated by remember { mutableStateOf(false) }
 
@@ -107,6 +110,7 @@ class MainActivity : ComponentActivity() {
                     activeSmartPrompt = smartPromptManager.evaluate(
                         totalTasbih = zikrStatsStore.totalTasbih,
                         currentStreak = zikrStatsStore.currentStreak,
+                        playStoreInstalled = playStoreInstalled,
                     )
                 }
             }
@@ -176,8 +180,12 @@ class MainActivity : ComponentActivity() {
                                 activeSmartPrompt = null
                                 smartPromptManager.retire(prompt)
                                 when (prompt) {
-                                    SmartPromptType.RATING -> InAppReview.launch(context) {
-                                        if (!AppLinks.open(context, AppLinks.ANDROID_STORE_URL)) {
+                                    SmartPromptType.RATING -> {
+                                        // Always land on the Play listing: the
+                                        // in-app review flow silently no-ops
+                                        // on sideloaded builds and when Play
+                                        // quota suppresses it.
+                                        if (!AppLinks.openStoreListing(context)) {
                                             appToastMessage = "فشل في فتح متجر التطبيقات."
                                         }
                                     }

@@ -38,14 +38,6 @@
 
 # ---- Gson-style safety (org.json is platform; no extra rules needed) ----
 
-# ---- Google Play In-App Review (Play Core) ----
-# Play Core resolves parts of its review flow reflectively and passes
-# Parcelable review state across the Play Store process boundary. Keep the
-# review surface intact under R8 full mode.
--keep class com.google.android.play.core.review.** { *; }
--keep class com.google.android.play.core.ktx.** { *; }
--dontwarn com.google.android.play.core.**
-
 # ---- Do not warn about optional dependencies ----
 -dontwarn androidx.work.**
 -dontwarn androidx.room.**

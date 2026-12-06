@@ -90,7 +90,6 @@ class AudioReminderService : Service() {
         NotificationCompat.Builder(this, NotificationChannels.TADHKIR_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(NOTIFICATION_TITLE)
-            .setContentText(NOTIFICATION_TEXT)
             .setOngoing(true)
             .build()
 
@@ -181,7 +180,6 @@ class AudioReminderService : Service() {
         const val TAG = "AudioReminderService"
         const val FOREGROUND_NOTIFICATION_ID = 1002
         const val NOTIFICATION_TITLE = "أبقِ لسانك رطباً بذكر الله"
-        const val NOTIFICATION_TEXT = "تذكير لطيف بذكر الله"
         val AUDIO_DROP_RES_IDS = intArrayOf(
             R.raw.audio_drop_1,
             R.raw.audio_drop_2,

@@ -19,14 +19,14 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FrontHand
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FrontHand
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -198,7 +198,7 @@ private val AppTab.filledIcon: ImageVector
         AppTab.TASBIH -> Icons.Filled.FrontHand
         AppTab.ADHKAR -> Icons.AutoMirrored.Filled.MenuBook
         AppTab.FAVORITES -> Icons.Filled.Favorite
-        AppTab.STATS -> Icons.Filled.History
+        AppTab.STATS -> Icons.Filled.BarChart
     }
 
 /** Outlined icon for the unfocused tab. */
@@ -208,7 +208,7 @@ private val AppTab.outlinedIcon: ImageVector
         AppTab.TASBIH -> Icons.Outlined.FrontHand
         AppTab.ADHKAR -> Icons.AutoMirrored.Outlined.MenuBook
         AppTab.FAVORITES -> Icons.Outlined.Favorite
-        AppTab.STATS -> Icons.Outlined.History
+        AppTab.STATS -> Icons.Outlined.BarChart
     }
 
 @Composable
@@ -220,6 +220,7 @@ private fun TabItem(
 ) {
     Column(
         modifier = modifier
+            .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(vertical = 6.dp)
             .semantics {
@@ -242,6 +243,9 @@ private fun TabItem(
             textAlign = TextAlign.Center,
             maxLines = 1,
             softWrap = false,
+            // The label must fill the whole tab slot so its centre matches the
+            // icon centre above it, even for the longest label.
+            modifier = Modifier.fillMaxWidth(),
             style = TextStyle(fontSize = 12.sp),
             // Shrinks instead of wrapping or truncating on compact screens or
             // with a large system font scale.

@@ -100,7 +100,6 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.okio)
-    implementation(libs.google.play.review.ktx)
 
     testImplementation(libs.junit)
     // org.json ships with the Android platform (android.jar). It is only added

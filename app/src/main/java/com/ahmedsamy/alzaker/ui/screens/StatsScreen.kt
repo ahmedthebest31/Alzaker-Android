@@ -43,6 +43,7 @@ import com.ahmedsamy.alzaker.data.local.ZikrStatsStore
 import com.ahmedsamy.alzaker.ui.components.AlzakerAlertDialog
 import com.ahmedsamy.alzaker.ui.components.AppBackground
 import com.ahmedsamy.alzaker.ui.components.DialogActionButton
+import com.ahmedsamy.alzaker.ui.components.DialogActionStyle
 import com.ahmedsamy.alzaker.ui.theme.AmiriFontFamily
 import com.ahmedsamy.alzaker.ui.theme.LocalFontSizeMultiplier
 import com.ahmedsamy.alzaker.ui.theme.ThemeName
@@ -217,17 +218,26 @@ fun StatsScreen(
             title = "تصفير السجل",
             text = "سيتم حذف جميع الإحصائيات (التسبيحات، السلاسل، الأذكار المكتملة). لا يمكن التراجع عن هذا الإجراء.",
             confirmButton = {
-                DialogActionButton("تصفير") {
-                    zikrStatsStore.reset()
-                    totalTasbih = 0
-                    todayTasbih = 0
-                    currentStreak = 0
-                    bestStreak = 0
-                    completedAzkar = 0
-                    showResetDialog = false
-                }
+                DialogActionButton(
+                    text = "تصفير",
+                    onClick = {
+                        zikrStatsStore.reset()
+                        totalTasbih = 0
+                        todayTasbih = 0
+                        currentStreak = 0
+                        bestStreak = 0
+                        completedAzkar = 0
+                        showResetDialog = false
+                    },
+                )
             },
-            dismissButton = { DialogActionButton("إلغاء") { showResetDialog = false } },
+            dismissButton = {
+                DialogActionButton(
+                    text = "إلغاء",
+                    onClick = { showResetDialog = false },
+                    style = DialogActionStyle.Secondary,
+                )
+            },
         )
     }
 }

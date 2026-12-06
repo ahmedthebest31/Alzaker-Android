@@ -1,9 +1,11 @@
 package com.ahmedsamy.alzaker.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.ahmedsamy.alzaker.data.local.SmartPromptType
 
 /**
@@ -14,6 +16,9 @@ import com.ahmedsamy.alzaker.data.local.SmartPromptType
  * action ([onPrimaryAction]) is rating, sharing or PayPal depending on
  * [prompt]; the support prompt additionally offers InstaPay through
  * [onSecondaryAction].
+ *
+ * All actions share a single full-width, stacked column so every button is a
+ * large, unmistakable tap target (48dp minimum) instead of floating text.
  */
 @Composable
 fun SmartPromptDialog(
@@ -32,19 +37,36 @@ fun SmartPromptDialog(
         title = copy.title,
         text = copy.text,
         confirmButton = {
-            if (prompt == SmartPromptType.SUPPORT) {
-                Column {
-                    DialogActionButton(text = "PayPal", onClick = onPrimaryAction)
-                    DialogActionButton(text = "InstaPay", onClick = onSecondaryAction)
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                DialogActionButton(
+                    text = copy.primaryLabel,
+                    onClick = onPrimaryAction,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = DialogActionStyle.Primary,
+                )
+                if (prompt == SmartPromptType.SUPPORT) {
+                    DialogActionButton(
+                        text = "InstaPay",
+                        onClick = onSecondaryAction,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = DialogActionStyle.Secondary,
+                    )
                 }
-            } else {
-                DialogActionButton(text = copy.primaryLabel, onClick = onPrimaryAction)
-            }
-        },
-        dismissButton = {
-            Column(horizontalAlignment = Alignment.End) {
-                DialogActionButton(text = "ليس الآن", onClick = onNotNow)
-                DialogActionButton(text = "عدم الإظهار مرة أخرى", onClick = onDontShowAgain)
+                DialogActionButton(
+                    text = "ليس الآن",
+                    onClick = onNotNow,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = DialogActionStyle.Secondary,
+                )
+                DialogActionButton(
+                    text = "عدم الإظهار مرة أخرى",
+                    onClick = onDontShowAgain,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = DialogActionStyle.Secondary,
+                )
             }
         },
     )

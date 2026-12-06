@@ -16,6 +16,10 @@ import com.ahmedsamy.alzaker.data.local.SmartPromptType
  *
  * All methods take [nowMillis] so the behaviour is fully deterministic in unit
  * tests; production callers pass [System.currentTimeMillis].
+ *
+ * The rating prompt is additionally gated on [playStoreInstalled]: FOSS builds
+ * distributed outside Google Play may run on de-Googled devices, where asking
+ * the user to rate the app on a store that is not installed is pure noise.
  */
 class SmartPromptManager(private val store: SmartPromptStore) {
 
@@ -27,6 +31,7 @@ class SmartPromptManager(private val store: SmartPromptStore) {
         totalTasbih: Int,
         currentStreak: Int,
         nowMillis: Long = System.currentTimeMillis(),
+        playStoreInstalled: Boolean = true,
     ): SmartPromptType? {
         val firstOpenAtMillis = store.firstOpenAtMillis(nowMillis)
         val lastGlobalPromptAtMillis = store.lastGlobalPromptAtMillis()
@@ -40,6 +45,7 @@ class SmartPromptManager(private val store: SmartPromptStore) {
                 record = store.record(type),
                 totalTasbih = totalTasbih,
                 currentStreak = currentStreak,
+                playStoreInstalled = playStoreInstalled,
             )
         }
 
@@ -112,8 +118,12 @@ class SmartPromptManager(private val store: SmartPromptStore) {
         }
 
         /**
-         * Full eligibility check: retired, attempt cap, global cooldown,
-         * per-prompt retry delay and the trigger milestone itself.
+         * Full eligibility check: store availability, retired, attempt cap,
+         * global cooldown, per-prompt retry delay and the trigger milestone.
+         *
+         * [playStoreInstalled] defaults to true so existing behaviour is
+         * unchanged on Play devices; pass false on de-Googled devices to
+         * suppress the rating prompt entirely.
          */
         fun isEligible(
             type: SmartPromptType,
@@ -123,7 +133,9 @@ class SmartPromptManager(private val store: SmartPromptStore) {
             record: SmartPromptRecord,
             totalTasbih: Int,
             currentStreak: Int,
+            playStoreInstalled: Boolean = true,
         ): Boolean {
+            if (type == SmartPromptType.RATING && !playStoreInstalled) return false
             if (record.retired) return false
             if (record.dismissCount >= MAX_ATTEMPTS) return false
             if (lastGlobalPromptAtMillis > 0L &&

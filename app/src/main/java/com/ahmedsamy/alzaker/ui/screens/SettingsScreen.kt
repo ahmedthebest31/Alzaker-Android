@@ -75,6 +75,7 @@ import com.ahmedsamy.alzaker.ui.components.AlzakerAlertDialog
 import com.ahmedsamy.alzaker.ui.components.AppBackground
 import com.ahmedsamy.alzaker.ui.components.AppToast
 import com.ahmedsamy.alzaker.ui.components.DialogActionButton
+import com.ahmedsamy.alzaker.ui.components.DialogActionStyle
 import com.ahmedsamy.alzaker.ui.theme.AmiriFontFamily
 import com.ahmedsamy.alzaker.ui.theme.AlzakerThemes
 import com.ahmedsamy.alzaker.ui.theme.Gold
@@ -217,13 +218,13 @@ fun SettingsScreen(
             appViewModel.setHikmahEnabled(value, minutes)
             if (value) {
                 if (Permissions.canScheduleExactAlarms(context)) {
-                    showToast("تم تفعيل تذكير الحكمة كل $hikmahInterval دقيقة.")
+                    showToast("تم تفعيل التذكير المكتوب في الإشعارات كل $hikmahInterval دقيقة.")
                 } else {
                     dialog = SettingsDialog.ExactAlarm
-                    showToast("تم تفعيل تذكير الحكمة كل $hikmahInterval دقيقة.")
+                    showToast("تم تفعيل التذكير المكتوب في الإشعارات كل $hikmahInterval دقيقة.")
                 }
             } else {
-                showToast("تم تعطيل تذكير الحكمة.")
+                showToast("تم تعطيل التذكير المكتوب في الإشعارات.")
             }
         }
     }
@@ -257,7 +258,7 @@ fun SettingsScreen(
             val minutes = hikmahInterval.toIntOrNull() ?: 1
             appViewModel.setHikmahIntervalMinutes(minutes)
             if (settings.isHikmahEnabled) {
-                showToast("تم تحديث الفاصل الزمني لتذكير الحكمة.")
+                showToast("تم تحديث الفاصل الزمني لالتذكير المكتوب في الإشعارات.")
             }
         }
     }
@@ -332,7 +333,12 @@ fun SettingsScreen(
         if (!opened) showToast("فشل في مشاركة التطبيق.")
     }
 
-    val rateApp: () -> Unit = { openUrl(AppLinks.ANDROID_STORE_URL, "فشل في فتح متجر التطبيقات.") }
+    val rateApp: () -> Unit = {
+        // Open the store listing directly: the Play In-App Review flow is a
+        // silent no-op on sideloaded builds, so the user would never reach the
+        // rating screen.
+        if (!AppLinks.openStoreListing(context)) showToast("فشل في فتح متجر التطبيقات.")
+    }
     val donatePayPal: () -> Unit = { openUrl(AppLinks.PAYPAL_URL, "فشل فتح رابط باي بال.") }
     val donateInstaPay: () -> Unit = { openUrl(AppLinks.INSTAPAY_URL, "فشل فتح رابط انستا باي.") }
 
@@ -566,7 +572,7 @@ fun SettingsScreen(
                 modifier = Modifier.padding(bottom = 20.dp),
             ) {
                 SettingRow(
-                    label = "تفعيل تذكير الحكمة",
+                    label = "تفعيل التذكير المكتوب في الإشعارات",
                     description = "إشعار يحتوي على ذكر أو حكمة عشوائية.",
                     value = settings.isHikmahEnabled,
                     onValueChange = handleHikmahToggle,
@@ -603,7 +609,7 @@ fun SettingsScreen(
                                 onValueChange = { hikmahInterval = it },
                                 onEditingDone = validateHikmahInterval,
                                 fontSizeMultiplier = fontSizeMultiplier,
-                                contentDescription = "الفاصل الزمني بالدقائق لتذكير الحكمة",
+                                contentDescription = "الفاصل الزمني بالدقائق لالتذكير المكتوب في الإشعارات",
                             )
                             Text(
                                 text = "دقيقة",
@@ -800,12 +806,17 @@ fun SettingsScreen(
                 "4. اختر \"بدون تحسين\" أو \"عدم الإيقاف\"\n\n" +
                 "سيؤدي ذلك إلى منع النظام من إيقاف التطبيق في الخلفية.",
             confirmButton = {
-                DialogActionButton("فتح إعدادات البطارية") {
-                    Battery.openAppDetailsSettings(context)
-                    closeDialog()
-                }
+                DialogActionButton(
+                    text = "فتح إعدادات البطارية",
+                    onClick = {
+                        Battery.openAppDetailsSettings(context)
+                        closeDialog()
+                    },
+                )
             },
-            dismissButton = { DialogActionButton("حسنًا", closeDialog) },
+            dismissButton = {
+                DialogActionButton("حسنًا", closeDialog, style = DialogActionStyle.Secondary)
+            },
         )
 
         SettingsDialog.NotificationPermission -> AlzakerAlertDialog(
@@ -813,12 +824,17 @@ fun SettingsScreen(
             title = "إذن الإشعارات مطلوب",
             text = "يحتاج التطبيق إلى إذن الإشعارات لإرسال التذكيرات الصوتية. يرجى تفعيل الإشعارات من إعدادات الجهاز.",
             confirmButton = {
-                DialogActionButton("فتح الإعدادات") {
-                    Permissions.openNotificationSettings(context)
-                    closeDialog()
-                }
+                DialogActionButton(
+                    text = "فتح الإعدادات",
+                    onClick = {
+                        Permissions.openNotificationSettings(context)
+                        closeDialog()
+                    },
+                )
             },
-            dismissButton = { DialogActionButton("إلغاء", closeDialog) },
+            dismissButton = {
+                DialogActionButton("إلغاء", closeDialog, style = DialogActionStyle.Secondary)
+            },
         )
 
         SettingsDialog.ExactAlarm -> AlzakerAlertDialog(
@@ -827,12 +843,17 @@ fun SettingsScreen(
             text = "يسمح النظام على هذا الجهاز للمنبهات الدقيقة فقط بتشغيل التذكير الصوتي في موعده عند إغلاق التطبيق.\n\n" +
                 "منح الإذن يضمن وصول تذكيرك في اللحظة المحددة بدقة.",
             confirmButton = {
-                DialogActionButton("فتح الإعدادات") {
-                    Permissions.openExactAlarmSettings(context)
-                    closeDialog()
-                }
+                DialogActionButton(
+                    text = "فتح الإعدادات",
+                    onClick = {
+                        Permissions.openExactAlarmSettings(context)
+                        closeDialog()
+                    },
+                )
             },
-            dismissButton = { DialogActionButton("لاحقًا", closeDialog) },
+            dismissButton = {
+                DialogActionButton("لاحقًا", closeDialog, style = DialogActionStyle.Secondary)
+            },
         )
 
         SettingsDialog.Donate -> AlzakerAlertDialog(
@@ -840,18 +861,32 @@ fun SettingsScreen(
             title = "دعم التطبيق",
             text = "إذا أعجبك التطبيق، يمكنك دعم المطور عبر إحدى الطرق التالية. شكرًا لك!",
             confirmButton = {
-                Column {
-                    DialogActionButton("PayPal") {
-                        donatePayPal()
-                        closeDialog()
-                    }
-                    DialogActionButton("InstaPay") {
-                        donateInstaPay()
-                        closeDialog()
-                    }
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DialogActionButton(
+                        text = "PayPal",
+                        onClick = {
+                            donatePayPal()
+                            closeDialog()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    DialogActionButton(
+                        text = "InstaPay",
+                        onClick = {
+                            donateInstaPay()
+                            closeDialog()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        style = DialogActionStyle.Secondary,
+                    )
                 }
             },
-            dismissButton = { DialogActionButton("إلغاء", closeDialog) },
+            dismissButton = {
+                DialogActionButton("إلغاء", closeDialog, style = DialogActionStyle.Secondary)
+            },
         )
     }
 }
