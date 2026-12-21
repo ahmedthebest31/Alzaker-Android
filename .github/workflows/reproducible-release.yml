@@ -117,6 +117,12 @@ jobs:
         run: |
           set -euo pipefail
           criteria=gradle/gradle-daemon-jvm.properties
+          # Tags cut before this file existed (v2.1.0 is one) must still build.
+          # Without it Gradle uses the JDK setup-java installed, which is 21.
+          if [[ ! -f "$criteria" ]]; then
+            echo "::warning title=No daemon JVM criteria::$criteria is not in this tag; using the JDK from setup-java."
+            exit 0
+          fi
           if ! grep -qx 'toolchainVersion=21' "$criteria"; then
             echo "::error::$criteria must pin toolchainVersion=21"
             exit 1
