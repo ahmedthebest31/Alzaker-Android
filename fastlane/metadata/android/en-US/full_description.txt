@@ -1,0 +1,25 @@
+**Alzaker is an Arabic-only app.** The adhkar, the reminders, the tasbih and every label in the interface are in Arabic. It is made for Arabic-speaking users, and for screen-reader users first.
+
+Alzaker (الذاكر) is a free, open-source Islamic app for daily dhikr: a library of adhkar, a tasbih counter, audio playback, reminders and two home-screen widgets. No ads, no analytics, no account, and everything you do stays on your phone.
+
+**Adhkar library.** 267 adhkar in 132 categories: morning and evening, sleep, prayer, food, and supplications from the Quran and the Sunnah. Each entry shows its repeat count and opens a detail page with a built-in counter. Entries that have a recording can be played.
+
+**Tasbih counter.** A counter with a goal you set (33, 100 or any number), haptic feedback on every tap, a natural bead-click sound, and a celebration when you reach the goal.
+
+**Audio in the background.** Adhkar audio keeps playing with the screen locked or the app dismissed, with play, pause and stop controls on the lock screen and in the notification shade, plus a small overlay while it plays. Audio streams from the internet; everything else works offline.
+
+**Reminders.** An audible reminder with one of 14 built-in recordings, or a silent one with a fresh random dhikr in the notification. You choose the interval and the quiet hours (which can span midnight), and the reminders survive a reboot.
+
+**Widgets.** A dhikr widget that rotates with the same cadence as the home screen and has a copy button, and a tasbih widget you tap to count, sharing the same goal as the app.
+
+**Statistics.** Daily and lifetime tasbih counts, your current and best streak, completed adhkar, and quiet milestones.
+
+**Accessibility.** Full TalkBack support: every control has a name a screen reader can read, every change is announced, and nothing depends on seeing where something is on the screen. The app font can be enlarged with one slider, and there are five themes, including a high-contrast one. It was written by a blind developer and tested with a screen reader by its author.
+
+**Privacy.** No ads, no trackers, no analytics, no account. No personal data is collected, and everything you do stays on the device. The only permissions are notifications, exact alarms for the reminders, and internet for the audio library.
+
+**Size and requirements.** Android 8.0 (API 26) or newer. The download is under 4 MB on Google Play.
+
+**Licence and source.** GPL-3.0-or-later. The source code is at https://github.com/ahmedthebest31/Alzaker-Android
+
+The app is free. If you would like to support it, there is a link in Settings.
