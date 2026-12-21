@@ -15,6 +15,8 @@ Your daily companion for dhikr and staying connected with your worship — now a
 
 Alzaker is a comprehensive Islamic app that helps you maintain dhikr throughout the day. It features a complete adhkar library, an advanced digital tasbih, background audio playback, smart audible and silent reminders, two home-screen widgets (a rotating dhikr widget and a tasbih counter widget), and full accessibility support — all with zero ads, zero tracking, and no account required.
 
+The app's interface is Arabic only: the adhkar, the labels and the reminders are all in Arabic, and it is made for Arabic-speaking users.
+
 This is the native rewrite (Kotlin + Jetpack Compose) of the previously published Expo app, keeping the same app identity and signing key so it ships as a seamless update.
 
 ## Features 🌟
