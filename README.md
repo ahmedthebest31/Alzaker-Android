@@ -2,10 +2,10 @@
 
 Your daily companion for dhikr and staying connected with your worship — now a fully native Android app.
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF?logo=kotlin)](https://kotlinlang.org/)
-[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material3-4285F4?logo=android)](https://developer.android.com/jetpack/compose)
-[![Android](https://img.shields.io/badge/Android-8.0%20%2B-3DDC84?logo=android)](https://www.android.com/)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Kotlin: 2.2.10](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF?logo=kotlin)](https://kotlinlang.org/)
+[![Jetpack Compose: Material3](https://img.shields.io/badge/Jetpack%20Compose-Material3-4285F4?logo=android)](https://developer.android.com/jetpack/compose)
+[![Android: 8.0 +](https://img.shields.io/badge/Android-8.0%20%2B-3DDC84?logo=android)](https://www.android.com/)
+[![License: GPLv3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 <a href="https://play.google.com/store/apps/details?id=com.ahmedsamy.alzaker">
   <img alt="Get it on Google Play" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" width="250"/>
